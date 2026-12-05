@@ -17,8 +17,33 @@ const ROMAN_URDU_MARKERS: [&str; 24] = [
     "gaya", "gayi", "kar", "karta", "karti", "se", "ka", "ki", "ke", "bhi", "aur", "lekin",
 ];
 
+/// Devanagari (Hindi script), which KAAMSET never shows.
+pub fn has_devanagari(s: &str) -> bool {
+    s.chars()
+        .any(|c| ('\u{0900}'..='\u{097F}').contains(&c) || ('\u{A8E0}'..='\u{A8FF}').contains(&c))
+}
+
+pub fn intake_uses_devanagari(out: &super::llm::ModelIntake) -> bool {
+    out.question.as_deref().is_some_and(has_devanagari)
+        || out.quick_replies.iter().any(|q| has_devanagari(q))
+        || has_devanagari(&out.problem.customer_facing_summary)
+        || has_devanagari(&out.problem.title)
+        || has_devanagari(&out.problem.problem_statement)
+}
+
+pub fn reassess_uses_devanagari(out: &super::llm::ModelReassess) -> bool {
+    out.explanation.as_deref().is_some_and(has_devanagari)
+        || has_devanagari(&out.problem.customer_facing_summary)
+        || has_devanagari(&out.problem.title)
+        || has_devanagari(&out.problem.problem_statement)
+}
+
 /// Detect the customer's language from their text.
 pub fn detect_lang(text: &str) -> Lang {
+    // Hindi script is treated as spoken Urdu, answered in Roman Urdu (never in Hindi).
+    if has_devanagari(text) {
+        return Lang::RomanUr;
+    }
     if text
         .chars()
         .any(|c| ('\u{0600}'..='\u{06FF}').contains(&c) || ('\u{0750}'..='\u{077F}').contains(&c))
@@ -243,6 +268,17 @@ mod tests {
             open_questions: vec![],
             media_notes: None,
         }
+    }
+
+    #[test]
+    fn devanagari_is_never_hindi() {
+        assert!(has_devanagari("\u{090F}\u{0938}\u{0940} \u{0920}\u{0902}\u{0921}\u{093E} \u{0928}\u{0939}\u{0940}\u{0902}"));
+        assert!(!has_devanagari(
+            "AC chal raha hai lekin thandak nahi de raha"
+        ));
+        assert!(!has_devanagari("\u{0627}\u{06D2} \u{0633}\u{06CC}"));
+        // Hindi input is answered in Roman Urdu.
+        assert_eq!(detect_lang("\u{090F}\u{0938}\u{0940} \u{0920}\u{0902}\u{0921}\u{093E} \u{0928}\u{0939}\u{0940}\u{0902}"), Lang::RomanUr);
     }
 
     #[test]
