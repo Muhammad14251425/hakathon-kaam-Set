@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import { api, ApiError } from './client';
 import type { MediaKind, PresignResponse } from './types';
 
@@ -14,14 +16,15 @@ export async function uploadFile(
     method: 'POST',
     body: { kind, content_type: contentType },
   });
-  const file = await fetch(uri);
-  const blob = await file.blob();
-  const res = await fetch(presign.upload_url, {
-    method: 'PUT',
+  // Stream the file's bytes natively. (fetch(uri).blob() as a body uploads a tiny placeholder
+  // instead of the content on Android, so the file arrived empty.)
+  const res = await new File(uri).upload(presign.upload_url, {
+    httpMethod: 'PUT',
     headers: { 'Content-Type': contentType },
-    body: blob,
   });
-  if (!res.ok) throw new ApiError(res.status, 'UPLOAD_FAILED', 'Upload failed');
+  if (res.status < 200 || res.status >= 300) {
+    throw new ApiError(res.status, 'UPLOAD_FAILED', 'Upload failed');
+  }
   return presign.key;
 }
 

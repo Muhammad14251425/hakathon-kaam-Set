@@ -7,6 +7,7 @@ import { useColors } from '@/theme/tokens';
 import { TradeBadge } from './trade';
 import { Button, Card, Icon, T } from './ui';
 import { VoicePlayer } from './voice';
+import { MediaStrip } from './MediaStrip';
 
 export function FeedCard({
   item,
@@ -52,6 +53,7 @@ export function FeedCard({
         </View>
 
         {item.voice_url ? <VoicePlayer uri={item.voice_url} /> : null}
+        <MediaStrip urls={item.media_urls} />
 
         {est ? (
           <View className="flex-row items-center gap-2 rounded-btn bg-teal/10 px-3 py-2">
