@@ -1,0 +1,156 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.id, r.status as \"status: RequestStatus\", t.slug as trade_slug, t.name as trade_name,\n                  r.description, r.voice_key, r.media_keys, r.area_name, r.when_slot, r.ai_estimate,\n                  r.created_at,\n                  ST_Distance(r.location, coalesce(wp.last_location, wp.base_location)) as \"distance_m!\",\n                  o.id as \"offer_id?\", o.price_pkr as \"offer_price?\", o.eta_minutes as \"offer_eta?\",\n                  o.note as offer_note, o.voice_key as offer_voice_key,\n                  o.status as \"offer_status?: OfferStatus\"\n           from request_dispatches d\n           join job_requests r on r.id = d.request_id\n           join trades t on t.id = r.trade_id\n           join worker_profiles wp on wp.user_id = d.worker_id\n           left join offers o on o.request_id = r.id and o.worker_id = d.worker_id\n           where d.worker_id = $1\n             and d.skipped_at is null\n             and r.status in ('open', 'receiving_offers')\n             and ($2::uuid is null or r.id = $2)\n             and ($3::timestamptz is null or (r.created_at, r.id) < ($3::timestamptz, $4::uuid))\n           order by r.created_at desc, r.id desc\n           limit $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trade_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "trade_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "voice_key",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "media_keys",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 7,
+        "name": "area_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "when_slot",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "ai_estimate",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 10,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "distance_m!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 12,
+        "name": "offer_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 13,
+        "name": "offer_price?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 14,
+        "name": "offer_eta?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 15,
+        "name": "offer_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "offer_voice_key",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "offer_status?: OfferStatus",
+        "type_info": {
+          "Custom": {
+            "name": "offer_status",
+            "kind": {
+              "Enum": [
+                "active",
+                "withdrawn",
+                "accepted",
+                "closed"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "16a5b8bb01b281d858b8e094b05be3dc1521ad20663e2c99c52b55c0f9cfc821"
+}

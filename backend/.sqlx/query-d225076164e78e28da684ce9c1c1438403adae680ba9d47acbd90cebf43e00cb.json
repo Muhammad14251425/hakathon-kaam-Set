@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select expo_push_token from worker_profiles where user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "expo_push_token",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "d225076164e78e28da684ce9c1c1438403adae680ba9d47acbd90cebf43e00cb"
+}

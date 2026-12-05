@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update worker_profiles set expo_push_token = $2 where user_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "87dd14f0c18c6f49051114a59f0dd68694f93aa1ba2457b179c75ad43431bf09"
+}

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select worker_id as \"worker_id!\" from request_dispatches where request_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "worker_id!",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0208df420b6b8056684b63b41d5fca50d7746de9ee6ae7c5bec4124532c18914"
+}

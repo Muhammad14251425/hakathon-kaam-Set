@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into request_dispatches (request_id, worker_id)\n           select r.id, wp.user_id\n           from job_requests r\n           join worker_profiles wp on wp.trade_id = r.trade_id\n           where r.id = $1\n             and wp.is_online\n             and wp.last_seen_at > now() - interval '10 minutes'\n             and ST_DWithin(wp.base_location, r.location, least(r.search_radius_km, wp.work_radius_km) * 1000)\n             and wp.user_id <> r.customer_id\n             and not exists (\n               select 1 from job_requests busy join offers bo on bo.id = busy.accepted_offer_id\n               where bo.worker_id = wp.user_id and busy.status in ('accepted', 'in_progress'))\n           on conflict do nothing\n           returning worker_id as \"worker_id!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "worker_id!",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "fb1031cc864a33e131d1d251343d90cddd1abeb3ac1a0b58462dd825f29136b6"
+}

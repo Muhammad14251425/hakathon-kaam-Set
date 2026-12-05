@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select code_hash, attempts from otp_codes\n         where phone = $1 and expires_at > now()\n         order by expires_at desc limit 1\n         for update",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code_hash",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "attempts",
+        "type_info": "Int2"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "bd569c83a9414db184913a09926cb256cebef2390b672855daeadd047436d455"
+}

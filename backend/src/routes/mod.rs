@@ -1,6 +1,6 @@
 use axum::{
     http::{header, HeaderName, HeaderValue, Method},
-    routing::get,
+    routing::{get, patch, post},
     Router,
 };
 use tower_http::{
@@ -11,8 +11,11 @@ use tower_http::{
 
 use crate::state::AppState;
 
+pub mod auth;
 pub mod health;
+pub mod me;
 pub mod trades;
+pub mod worker_profile;
 
 const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
@@ -20,7 +23,16 @@ const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 pub fn router(state: AppState) -> Router {
     let api = Router::new()
         .route("/health", get(health::health))
-        .route("/trades", get(trades::list));
+        .route("/trades", get(trades::list))
+        .route("/auth/otp/request", post(auth::request_otp))
+        .route("/auth/otp/verify", post(auth::verify_otp))
+        .route("/auth/refresh", post(auth::refresh))
+        .route("/auth/logout", post(auth::logout))
+        .route("/me", get(me::get_me).patch(me::patch_me))
+        .route("/me/push-token", post(me::push_token))
+        .route("/worker/profile", post(worker_profile::upsert_profile))
+        .route("/worker/status", patch(worker_profile::set_status))
+        .route("/worker/location", post(worker_profile::heartbeat));
 
     let cors = cors_layer(&state);
 

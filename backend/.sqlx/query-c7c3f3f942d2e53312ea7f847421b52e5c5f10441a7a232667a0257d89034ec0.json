@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update refresh_tokens set revoked_at = now()\n         where id = $1 and token_hash = $2 and revoked_at is null and expires_at > now()\n         returning user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c7c3f3f942d2e53312ea7f847421b52e5c5f10441a7a232667a0257d89034ec0"
+}

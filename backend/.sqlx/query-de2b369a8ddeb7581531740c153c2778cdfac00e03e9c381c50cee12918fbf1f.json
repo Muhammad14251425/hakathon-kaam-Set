@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select expo_push_token from customer_profiles where user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "expo_push_token",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "de2b369a8ddeb7581531740c153c2778cdfac00e03e9c381c50cee12918fbf1f"
+}

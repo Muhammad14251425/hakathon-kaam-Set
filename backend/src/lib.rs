@@ -1,10 +1,15 @@
 //! Kaarigar MVP1 backend.
 
+pub mod auth;
 pub mod config;
 pub mod db;
+pub mod domain;
 pub mod error;
 pub mod extract;
+pub mod jobs;
+pub mod models;
 pub mod routes;
+pub mod services;
 pub mod state;
 pub mod telemetry;
 

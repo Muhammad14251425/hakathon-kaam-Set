@@ -67,3 +67,72 @@ impl TestApp {
         self.call(Method::POST, uri, token, Some(body)).await
     }
 }
+
+/// A random, valid Pakistani mobile in E.164 so tests never share Redis rate-limit keys.
+pub fn random_phone() -> String {
+    let n = uuid::Uuid::new_v4().as_u128() % 1_000_000_000;
+    format!("+923{n:09}")
+}
+
+pub struct Session {
+    pub token: String,
+    pub refresh: String,
+    pub user_id: String,
+    pub phone: String,
+}
+
+impl TestApp {
+    /// Log in with the dev code 123456.
+    pub async fn login(&self, phone: &str) -> Session {
+        let (status, body) = self
+            .post(
+                "/api/v1/auth/otp/verify",
+                None,
+                serde_json::json!({"phone": phone, "code": "123456"}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        Session {
+            token: body["access_token"].as_str().expect("token").to_string(),
+            refresh: body["refresh_token"].as_str().expect("refresh").to_string(),
+            user_id: body["user"]["id"].as_str().expect("id").to_string(),
+            phone: phone.to_string(),
+        }
+    }
+
+    pub async fn customer(&self) -> Session {
+        self.login(&random_phone()).await
+    }
+
+    /// Create an online worker with a profile at (lat, lng).
+    pub async fn worker(&self, trade: &str, lat: f64, lng: f64, radius_km: i64) -> Session {
+        let s = self.login(&random_phone()).await;
+        let (status, body) = self
+            .post(
+                "/api/v1/worker/profile",
+                Some(&s.token),
+                serde_json::json!({
+                    "trade_slug": trade, "name": "Test Worker", "base_lat": lat, "base_lng": lng,
+                    "base_area_name": "Gulshan-e-Iqbal, Block 13", "work_radius_km": radius_km,
+                    "experience_years": 5
+                }),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let (status, body) = self
+            .call(
+                Method::PATCH,
+                "/api/v1/worker/status",
+                Some(&s.token),
+                Some(serde_json::json!({"is_online": true})),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        s
+    }
+}
+
+/// Move a point `km` kilometres north (1 degree latitude ~ 111.32 km).
+pub fn north(lat: f64, km: f64) -> f64 {
+    lat + km / 111.32
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into customer_profiles (user_id, expo_push_token) values ($1, $2)\n                 on conflict (user_id) do update set expo_push_token = excluded.expo_push_token",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "08644d19cb48b3afb6564f555725d1c3f2de82e9e038153110e2b160c4b73b97"
+}

@@ -1,0 +1,171 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.id, r.status as \"status: RequestStatus\", t.slug as trade_slug, t.name as trade_name,\n                  r.description, r.voice_key, r.media_keys,\n                  ST_Y(r.location::geometry) as \"lat!\", ST_X(r.location::geometry) as \"lng!\",\n                  r.address_text, r.area_name, r.search_radius_km, r.when_slot, r.ai_estimate,\n                  r.accepted_offer_id, r.start_code, r.created_at, r.accepted_at, r.started_at,\n                  r.completed_at,\n                  ra.is_positive as \"rating_positive?\", ra.tags as \"rating_tags?\", ra.comment as rating_comment\n           from job_requests r\n           join trades t on t.id = r.trade_id\n           left join ratings ra on ra.request_id = r.id\n           where r.id = $1 and r.customer_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trade_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "trade_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "voice_key",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "media_keys",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 7,
+        "name": "lat!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 8,
+        "name": "lng!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 9,
+        "name": "address_text",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "area_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "search_radius_km",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 12,
+        "name": "when_slot",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "ai_estimate",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 14,
+        "name": "accepted_offer_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 15,
+        "name": "start_code",
+        "type_info": "Bpchar"
+      },
+      {
+        "ordinal": 16,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "accepted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 18,
+        "name": "started_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 19,
+        "name": "completed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 20,
+        "name": "rating_positive?",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 21,
+        "name": "rating_tags?",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 22,
+        "name": "rating_comment",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "1aaa632be834c247f4709d89eedac7497e742e432dc3467db8d8d54df9d78683"
+}

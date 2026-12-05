@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update worker_profiles set\n           last_location = ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography,\n           last_seen_at = now()\n         where user_id = $1\n         returning last_seen_at as \"updated_at!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "updated_at!",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Float8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "81d1ed257c7775638a7a9e27ea4f4c95228c2b27b25b7e121a8ce0f7a5f00e35"
+}

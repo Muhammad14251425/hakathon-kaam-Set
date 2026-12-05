@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update refresh_tokens set revoked_at = now()\n             where id = $1 and token_hash = $2 and revoked_at is null",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bf42d64a8ddbc5cebae5a3d3b0f95e68da92434f3d9a8f4ee32a4dd2075f3a7b"
+}

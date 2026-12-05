@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select u.id, u.name, t.slug as trade_slug, t.name as trade_name,\n                  wp.thumbs_up, wp.thumbs_down, wp.jobs_completed, wp.experience_years\n           from worker_profiles wp\n           join users u on u.id = wp.user_id\n           join trades t on t.id = wp.trade_id\n           where wp.user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "trade_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "trade_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "thumbs_up",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "thumbs_down",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "jobs_completed",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "experience_years",
+        "type_info": "Int2"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "6f8d14145f084088bcc3a70a1f3d6196936c64d51f98b34263d944f205a482ec"
+}

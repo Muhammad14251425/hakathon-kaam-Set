@@ -3,7 +3,17 @@ use std::sync::Arc;
 use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
-use crate::config::Config;
+use crate::{
+    auth::sms::{LogSmsSender, SmsSender},
+    config::Config,
+    jobs,
+    services::{
+        estimate::{EstimateProvider, MockEstimateProvider},
+        push::Push,
+        realtime::Realtime,
+        storage::Storage,
+    },
+};
 
 /// Shared application state. Cheap to clone.
 #[derive(Clone)]
@@ -11,19 +21,42 @@ pub struct AppState {
     pub db: PgPool,
     pub redis: ConnectionManager,
     pub cfg: Arc<Config>,
+    pub sms: Arc<dyn SmsSender>,
+    pub storage: Storage,
+    pub estimator: Arc<dyn EstimateProvider>,
+    pub realtime: Realtime,
+    pub push: Push,
 }
 
 impl AppState {
     pub async fn new(cfg: Config, db: PgPool) -> anyhow::Result<Self> {
         let client = redis::Client::open(cfg.redis_url.as_str())?;
         let redis = ConnectionManager::new(client).await?;
+        let estimator: Arc<dyn EstimateProvider> = match cfg.estimate_provider.as_str() {
+            "mock" => Arc::new(MockEstimateProvider),
+            // "llm" => Arc::new(LlmEstimateProvider::new(..)), // MVP2
+            other => anyhow::bail!("unknown ESTIMATE_PROVIDER `{other}` (only `mock` in MVP1)"),
+        };
         Ok(Self {
+            storage: Storage::new(&cfg),
+            push: Push::new(&cfg),
+            realtime: Realtime::new(redis.clone()),
+            sms: Arc::new(LogSmsSender),
+            estimator,
             db,
             redis,
             cfg: Arc::new(cfg),
         })
     }
 
-    /// Start background tasks (realtime fan-out, sweepers). Filled in by later milestones.
-    pub async fn start_background(&self) {}
+    /// Start background tasks: the Redis -> WebSocket subscriber, the bucket check and
+    /// (if `RUN_JOBS`) the sweepers.
+    pub async fn start_background(&self) {
+        self.realtime.spawn_subscriber(self.cfg.redis_url.clone());
+        let storage = self.storage.clone();
+        tokio::spawn(async move { storage.ensure_bucket().await });
+        if self.cfg.run_jobs {
+            jobs::spawn_all(self.clone());
+        }
+    }
 }

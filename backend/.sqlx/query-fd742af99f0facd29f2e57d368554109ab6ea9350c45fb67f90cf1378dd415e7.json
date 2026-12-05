@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update otp_codes set attempts = attempts + 1 where phone = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fd742af99f0facd29f2e57d368554109ab6ea9350c45fb67f90cf1378dd415e7"
+}

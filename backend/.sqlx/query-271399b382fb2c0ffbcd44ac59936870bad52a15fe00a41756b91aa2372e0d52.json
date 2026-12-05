@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select o.id, o.request_id, o.price_pkr, o.eta_minutes, o.voice_key, o.note,\n                  o.status as \"status: OfferStatus\", o.created_at, o.updated_at,\n                  u.id as worker_id, u.name as worker_name, t.slug as trade_slug, t.name as trade_name,\n                  wp.thumbs_up, wp.thumbs_down, wp.jobs_completed, wp.experience_years,\n                  ST_Distance(r.location, coalesce(wp.last_location, wp.base_location)) as \"distance_m!\"\n           from offers o\n           join job_requests r on r.id = o.request_id\n           join users u on u.id = o.worker_id\n           join worker_profiles wp on wp.user_id = o.worker_id\n           join trades t on t.id = wp.trade_id\n           where o.request_id = $1 and o.status in ('active', 'accepted')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "request_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "price_pkr",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "eta_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "voice_key",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "status: OfferStatus",
+        "type_info": {
+          "Custom": {
+            "name": "offer_status",
+            "kind": {
+              "Enum": [
+                "active",
+                "withdrawn",
+                "accepted",
+                "closed"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "worker_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "worker_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "trade_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "trade_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "thumbs_up",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 14,
+        "name": "thumbs_down",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 15,
+        "name": "jobs_completed",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 16,
+        "name": "experience_years",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 17,
+        "name": "distance_m!",
+        "type_info": "Float8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "271399b382fb2c0ffbcd44ac59936870bad52a15fe00a41756b91aa2372e0d52"
+}

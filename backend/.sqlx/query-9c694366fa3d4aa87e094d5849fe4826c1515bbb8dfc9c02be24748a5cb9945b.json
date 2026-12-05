@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into worker_profiles\n           (user_id, trade_id, cnic, experience_years, bio, base_location, base_area_name, work_radius_km)\n         values ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($6, $7), 4326)::geography, $8, $9)\n         on conflict (user_id) do update set\n           trade_id = excluded.trade_id, cnic = excluded.cnic,\n           experience_years = excluded.experience_years, bio = excluded.bio,\n           base_location = excluded.base_location, base_area_name = excluded.base_area_name,\n           work_radius_km = excluded.work_radius_km",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2",
+        "Text",
+        "Int2",
+        "Text",
+        "Float8",
+        "Float8",
+        "Text",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9c694366fa3d4aa87e094d5849fe4826c1515bbb8dfc9c02be24748a5cb9945b"
+}
