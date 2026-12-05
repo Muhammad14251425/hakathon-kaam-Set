@@ -1,11 +1,30 @@
-# Kaarigar
+# KAAMSET
 
-A marketplace for home and vehicle repair work in Karachi: a customer posts a problem, nearby workers bid,
-the customer picks one. MVP1 = Rust backend (`backend/`) + Expo app (`mobile/`).
+A marketplace for home and vehicle repair work in Karachi. A customer describes the problem by voice, photo or text
+(with an AI assistant that asks follow-up questions and estimates a price level), nearby workers send offers, and the
+customer picks one. Rust backend (`backend/`) + Expo React Native app (`mobile/`).
+
+## Download the Android app
+
+**[⬇ Download the latest APK](https://github.com/Muhammad14251425/hakathon-kaam-Set/releases/latest/download/kaamset-1.0.0-preview-arm64.apk)**
+(18 MB, Android 64-bit phones) · [all releases](https://github.com/Muhammad14251425/hakathon-kaam-Set/releases)
+
+Open the file on your phone and allow installs from your browser when asked. Sign in with your mobile number;
+the code arrives on WhatsApp.
+
+## Live
+
+- API: https://api.ustaag.phyntech.com (Swagger UI at [`/docs`](https://api.ustaag.phyntech.com/docs))
+- Deployment: [`deploy/README.md`](deploy/README.md)
+
+## Docs
 
 - Plan, decisions and the API contract: [`docs/PLAN.md`](docs/PLAN.md)
-- API guide: [`docs/API.md`](docs/API.md); live OpenAPI/Swagger at `http://localhost:8080/docs`
+- AI problem intake: [`docs/AI_INTAKE.md`](docs/AI_INTAKE.md)
+- API guide: [`docs/API.md`](docs/API.md); local OpenAPI/Swagger at `http://localhost:8080/docs`
 - Mobile app: see [`mobile/`](mobile/) (its own README)
+
+> The project's code name is `kaarigar`: you'll see it in the Rust crate, binary, database and bucket names below.
 
 ## Backend quick start
 
