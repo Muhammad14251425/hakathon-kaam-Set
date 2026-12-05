@@ -6,7 +6,7 @@ customer picks one. Rust backend (`backend/`) + Expo React Native app (`mobile/`
 
 ## Download the Android app
 
-**[⬇ Download the latest APK](https://github.com/Muhammad14251425/hakathon-kaam-Set/releases/latest/download/kaamset-1.0.0-preview-arm64.apk)**
+**[⬇ Download the latest APK](https://github.com/Muhammad14251425/hakathon-kaam-Set/releases/latest/download/kaamset-android-arm64.apk)**
 (18 MB, Android 64-bit phones) · also in the [`apk/`](apk/) folder · [all releases](https://github.com/Muhammad14251425/hakathon-kaam-Set/releases)
 
 Open the file on your phone and allow installs from your browser when asked. Sign in with your mobile number;
