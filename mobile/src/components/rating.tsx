@@ -5,7 +5,16 @@ import { useColors } from '@/theme/tokens';
 import { Icon, T } from './ui';
 
 /** 👍 12  👎 1  [=====---] 92% */
-export function ThumbsBar({ up, down, pct }: { up: number; down: number; pct: number | null }) {
+export function ThumbsBar({
+  up,
+  down,
+  pct: rawPct,
+}: {
+  up: number;
+  down: number;
+  pct: number | null;
+}) {
+  const pct = rawPct === null ? null : Math.round(rawPct);
   const { t } = useTranslation();
   const c = useColors();
   const label = `${up} thumbs up, ${down} thumbs down${pct === null ? '' : `, ${pct}% positive`}`;

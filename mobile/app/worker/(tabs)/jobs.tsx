@@ -54,7 +54,7 @@ export default function WorkerJobs() {
                   value={
                     first?.pct_positive === null || first?.pct_positive === undefined
                       ? '—'
-                      : `${first.pct_positive}%`
+                      : `${Math.round(first.pct_positive)}%`
                   }
                   label={t('worker.positive')}
                 />
