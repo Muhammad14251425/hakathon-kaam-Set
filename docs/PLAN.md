@@ -62,6 +62,9 @@ the same commit.
   back to `base_location`.
 - **OTP**: 6 digits, 5 min, max 5 wrong tries per code; a new request replaces the old code. With `DEV_OTP=true`
   `123456` is accepted for any number without requesting a code first.
+- **OTP delivery**: `OTP_SENDER=log` (default) or `whatsapp` (Evolution API v2 `sendText`, number = E.164 digits without `+`,
+  10 s timeout). On a send failure `POST /auth/otp/request` returns 502 `OTP_SEND_FAILED`, the unsent code is deleted and
+  the attempt does not count against the 3-per-10-min limit. `DEV_OTP=true` still logs the code and accepts 123456.
 - **Refresh token** format `"{id}.{secret}"`; SHA-256 of the secret is stored; refresh rotates (old token revoked).
 - **Offers**: one row per (request, worker). Re-offering after a withdraw re-activates the same row (same id).
   A second POST while active → 409 `CONFLICT`. Only dispatched workers may offer (otherwise 404).
@@ -87,7 +90,8 @@ the same commit.
 
 Errors: `{ "error": { "code": "INVALID_STATE", "message": "..." } }`. Codes used: `VALIDATION`,
 `INVALID_PHONE`, `RATE_LIMITED`(429), `INVALID_OTP`, `UNAUTHORIZED`(401), `FORBIDDEN`(403),
-`NOT_FOUND`(404), `INVALID_STATE`(409), `CONFLICT`(409), `LOCKED`(423, start code), `INTERNAL`(500).
+`NOT_FOUND`(404), `INVALID_STATE`(409), `CONFLICT`(409), `LOCKED`(423, start code),
+`OTP_SEND_FAILED`(502, OTP could not be delivered), `INTERNAL`(500).
 
 ### Common types
 ```ts

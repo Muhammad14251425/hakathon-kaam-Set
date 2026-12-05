@@ -50,6 +50,9 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 For production set at least `JWT_SECRET`, `DEV_OTP=false`, `CORS_PERMISSIVE=false` + `CORS_ORIGINS`,
 `S3_*`, and `PUSH_ENABLED=true`.
 
+OTP codes go out over WhatsApp with `OTP_SENDER=whatsapp` plus `EVOLUTION_URL`, `EVOLUTION_API_KEY` and
+`EVOLUTION_INSTANCE` (an Evolution API v2 instance); the default `OTP_SENDER=log` only logs them.
+
 ### Binary commands
 
 `kaarigar serve` (default; applies migrations, then serves), `kaarigar migrate`, `kaarigar seed`.

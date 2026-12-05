@@ -27,6 +27,18 @@ pub struct Config {
     pub push_enabled: bool,
     pub expo_push_url: String,
     pub expo_access_token: Option<String>,
+    /// `log` (default) or `whatsapp`.
+    pub otp_sender: String,
+    pub evolution_url: Option<String>,
+    pub evolution_api_key: Option<String>,
+    pub evolution_instance: Option<String>,
+}
+
+fn opt(name: &str) -> Option<String> {
+    env::var(name)
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
 }
 
 fn var(name: &str, default: &str) -> String {
@@ -64,6 +76,27 @@ impl Config {
             anyhow::bail!("JWT_SECRET must be set (at least 16 characters)");
         }
         let s3_endpoint = var("S3_ENDPOINT", "http://localhost:9000");
+        let otp_sender = var("OTP_SENDER", "log").to_ascii_lowercase();
+        let (evolution_url, evolution_api_key, evolution_instance) = (
+            opt("EVOLUTION_URL"),
+            opt("EVOLUTION_API_KEY"),
+            opt("EVOLUTION_INSTANCE"),
+        );
+        match otp_sender.as_str() {
+            "log" => {}
+            "whatsapp" => {
+                for (name, v) in [
+                    ("EVOLUTION_URL", &evolution_url),
+                    ("EVOLUTION_API_KEY", &evolution_api_key),
+                    ("EVOLUTION_INSTANCE", &evolution_instance),
+                ] {
+                    if v.is_none() {
+                        anyhow::bail!("{name} must be set when OTP_SENDER=whatsapp");
+                    }
+                }
+            }
+            other => anyhow::bail!("OTP_SENDER must be `log` or `whatsapp`, got `{other}`"),
+        }
         Ok(Self {
             bind_addr: var("BIND_ADDR", "0.0.0.0:8080"),
             database_url: env::var("DATABASE_URL").context("DATABASE_URL must be set")?,
@@ -93,6 +126,10 @@ impl Config {
             expo_access_token: env::var("EXPO_ACCESS_TOKEN")
                 .ok()
                 .filter(|s| !s.trim().is_empty()),
+            otp_sender,
+            evolution_url,
+            evolution_api_key,
+            evolution_instance,
         })
     }
 
@@ -121,6 +158,10 @@ impl Config {
             push_enabled: false,
             expo_push_url: "http://localhost:1/push".into(),
             expo_access_token: None,
+            otp_sender: "log".into(),
+            evolution_url: None,
+            evolution_api_key: None,
+            evolution_instance: None,
         }
     }
 }

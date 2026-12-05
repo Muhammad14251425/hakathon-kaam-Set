@@ -58,10 +58,21 @@ pub async fn request_code(st: &AppState, phone: &str) -> Result<(), AppError> {
     if st.cfg.dev_otp {
         tracing::info!(%phone, %code, "DEV OTP code (123456 also accepted)");
     }
-    st.sms
-        .send(phone, &format!("Your Kaarigar code is {code}"))
-        .await
-        .map_err(AppError::Internal)?;
+    let message = format!(
+        "Your Kaarigar code is {code}. It expires in {} minutes. Don't share it with anyone.",
+        OTP_TTL_SECS / 60
+    );
+    if let Err(e) = st.sms.send(phone, &message).await {
+        tracing::warn!(%phone, error = %e, "sending OTP failed");
+        // Don't leave a code the user never received, and don't charge the rate limit for it.
+        sqlx::query!("delete from otp_codes where phone = $1", phone)
+            .execute(&st.db)
+            .await?;
+        let _: redis::RedisResult<i64> = redis.decr(&key, 1).await;
+        return Err(AppError::OtpSendFailed(
+            "Could not send the code. Please try again".into(),
+        ));
+    }
     Ok(())
 }
 

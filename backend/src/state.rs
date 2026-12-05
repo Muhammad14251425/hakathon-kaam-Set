@@ -4,7 +4,7 @@ use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
 use crate::{
-    auth::sms::{LogSmsSender, SmsSender},
+    auth::sms::{LogSmsSender, SmsSender, WhatsAppSender},
     config::Config,
     jobs,
     services::{
@@ -37,11 +37,24 @@ impl AppState {
             // "llm" => Arc::new(LlmEstimateProvider::new(..)), // MVP2
             other => anyhow::bail!("unknown ESTIMATE_PROVIDER `{other}` (only `mock` in MVP1)"),
         };
+        let sms: Arc<dyn SmsSender> = match cfg.otp_sender.as_str() {
+            "whatsapp" => match (
+                &cfg.evolution_url,
+                &cfg.evolution_api_key,
+                &cfg.evolution_instance,
+            ) {
+                (Some(url), Some(key), Some(instance)) => {
+                    Arc::new(WhatsAppSender::new(url, key, instance))
+                }
+                _ => anyhow::bail!("OTP_SENDER=whatsapp needs EVOLUTION_URL, EVOLUTION_API_KEY and EVOLUTION_INSTANCE"),
+            },
+            _ => Arc::new(LogSmsSender),
+        };
         Ok(Self {
             storage: Storage::new(&cfg),
             push: Push::new(&cfg),
             realtime: Realtime::new(redis.clone()),
-            sms: Arc::new(LogSmsSender),
+            sms,
             estimator,
             db,
             redis,

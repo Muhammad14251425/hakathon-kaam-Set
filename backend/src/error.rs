@@ -32,6 +32,8 @@ pub enum AppError {
     InvalidStartCode { attempts_left: i32 },
     #[error("{0}")]
     Locked(String),
+    #[error("{0}")]
+    OtpSendFailed(String),
     #[error(transparent)]
     Internal(#[from] anyhow::Error),
 }
@@ -68,6 +70,7 @@ impl AppError {
                 (StatusCode::UNPROCESSABLE_ENTITY, "INVALID_START_CODE")
             }
             AppError::Locked(_) => (StatusCode::LOCKED, "LOCKED"),
+            AppError::OtpSendFailed(_) => (StatusCode::BAD_GATEWAY, "OTP_SEND_FAILED"),
             AppError::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "INTERNAL"),
         }
     }

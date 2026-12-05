@@ -19,8 +19,11 @@ pub struct TestApp {
 }
 
 pub async fn app(pool: PgPool) -> TestApp {
+    app_with(pool, Config::for_tests(String::new())).await
+}
+
+pub async fn app_with(pool: PgPool, cfg: Config) -> TestApp {
     db::seed::ensure_trades(&pool).await.expect("trades");
-    let cfg = Config::for_tests(String::new());
     let state = AppState::new(cfg, pool).await.expect("state");
     TestApp {
         router: kaarigar::router(state.clone()),

@@ -23,6 +23,7 @@ this page explains behaviour.
   | `INVALID_STATE` | 409 | status change not allowed (see state machine) |
   | `CONFLICT` | 409 | duplicate offer; accepted worker already busy |
   | `LOCKED` | 423 | start code locked for 10 min after 5 wrong tries |
+  | `OTP_SEND_FAILED` | 502 | the OTP could not be delivered (WhatsApp); retry |
   | `INTERNAL` | 500 | bug; details only in server logs |
 - **Pagination** (all lists): `?cursor=<opaque>&limit=<1..50, default 20>` → `{"items": [...], "next_cursor": "..." | null}`.
 - **Media**: upload with a presigned PUT; responses only ever carry presigned GET URLs (`voice_url`, `media_urls`), valid 15 min.
@@ -36,7 +37,9 @@ POST /auth/otp/verify  {phone, code}      -> {access_token, refresh_token, user,
 POST /auth/refresh     {refresh_token}    -> {access_token, refresh_token}
 POST /auth/logout      {refresh_token}    -> 204
 ```
-With `DEV_OTP=true` the code is logged and `123456` always works. `roles` is `["customer"]` or
+Codes are delivered by `OTP_SENDER`: `log` (server log only) or `whatsapp` (Evolution API). If delivery fails the
+request returns 502 `OTP_SEND_FAILED` and does not use up the rate limit. With `DEV_OTP=true` the code is also logged and
+`123456` always works. `roles` is `["customer"]` or
 `["customer","worker"]` (after `POST /worker/profile`).
 
 ## Uploads
