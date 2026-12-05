@@ -8,6 +8,7 @@ pub mod error;
 pub mod extract;
 pub mod jobs;
 pub mod models;
+pub mod openapi;
 pub mod routes;
 pub mod services;
 pub mod state;

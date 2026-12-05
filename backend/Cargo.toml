@@ -37,7 +37,6 @@ tower-http = { version = "0.6", features = ["cors", "trace", "request-id", "util
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = { version = "5", features = ["axum_extras", "uuid", "chrono"] }
-utoipa-swagger-ui = { version = "9", features = ["axum", "vendored"] }
 uuid = { version = "1", features = ["v4", "v7", "serde"] }
 validator = { version = "0.19", features = ["derive"] }
 

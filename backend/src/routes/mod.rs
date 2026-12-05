@@ -9,7 +9,7 @@ use tower_http::{
     trace::TraceLayer,
 };
 
-use crate::state::AppState;
+use crate::{openapi, state::AppState};
 
 pub mod auth;
 pub mod estimates;
@@ -73,6 +73,9 @@ pub fn router(state: AppState) -> Router {
         .route("/health", get(health::health))
         .nest("/api/v1", api)
         .with_state(state)
+        .route("/api-docs/openapi.json", get(openapi::spec))
+        .route("/docs", get(openapi::swagger_ui))
+        .route("/docs/", get(openapi::swagger_ui))
         .layer(cors)
         .layer(PropagateRequestIdLayer::new(REQUEST_ID))
         .layer(TraceLayer::new_for_http())
