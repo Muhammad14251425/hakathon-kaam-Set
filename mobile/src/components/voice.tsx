@@ -7,11 +7,11 @@ import {
   useAudioRecorder,
   useAudioRecorderState,
 } from 'expo-audio';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import * as haptics from '@/lib/haptics';
 import { useColors } from '@/theme/tokens';
 import { PermissionDenied } from './states';
 import { cx, Icon, T } from './ui';
@@ -112,13 +112,13 @@ export function VoiceRecorder({
     await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
     await recorder.prepareToRecordAsync();
     recorder.record();
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    haptics.impact();
   }
 
   async function stop() {
     await recorder.stop();
     await setAudioModeAsync({ allowsRecording: false });
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptics.success();
     onChange(recorder.uri);
   }
 

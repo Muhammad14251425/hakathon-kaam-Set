@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as haptics from '@/lib/haptics';
 import type { ComponentProps, ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -144,7 +144,7 @@ export function Button({
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
       onPress={() => {
-        void Haptics.selectionAsync();
+        haptics.tap();
         onPress?.();
       }}
       className={cx(
