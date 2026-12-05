@@ -1,6 +1,6 @@
 # Kaarigar MVP1 — Build plan
 
-Source of truth: `../CLAUDE_CODE_PROMPT.md` (the spec). This file records the milestone plan, the
+Source of truth: the product spec (kept outside this repo). This file records the milestone plan, the
 decisions taken where the spec leaves room, and the **API contract** that both the Rust backend and
 the Expo app build against. If the backend has to diverge from a shape below, update this file in
 the same commit.
