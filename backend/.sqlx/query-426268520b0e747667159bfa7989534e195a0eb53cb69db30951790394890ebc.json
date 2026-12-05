@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into trades (slug, name) values ($1, $2)\n             on conflict (slug) do update set name = excluded.name",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "426268520b0e747667159bfa7989534e195a0eb53cb69db30951790394890ebc"
+}

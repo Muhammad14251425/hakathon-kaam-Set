@@ -1,0 +1,126 @@
+use std::env;
+
+use anyhow::{Context, Result};
+
+/// Runtime configuration, read once from environment variables.
+#[derive(Clone, Debug)]
+pub struct Config {
+    pub bind_addr: String,
+    pub database_url: String,
+    pub redis_url: String,
+    pub jwt_secret: String,
+    pub access_token_ttl_secs: i64,
+    pub refresh_token_ttl_days: i64,
+    pub dev_otp: bool,
+    pub cors_permissive: bool,
+    pub cors_origins: Vec<String>,
+    pub run_jobs: bool,
+    pub jobs_interval_secs: u64,
+    pub s3_endpoint: String,
+    pub s3_public_endpoint: String,
+    pub s3_region: String,
+    pub s3_bucket: String,
+    pub s3_access_key: String,
+    pub s3_secret_key: String,
+    pub presign_ttl_secs: u64,
+    pub estimate_provider: String,
+    pub push_enabled: bool,
+    pub expo_push_url: String,
+    pub expo_access_token: Option<String>,
+}
+
+fn var(name: &str, default: &str) -> String {
+    env::var(name)
+        .ok()
+        .filter(|v| !v.trim().is_empty())
+        .unwrap_or_else(|| default.to_string())
+}
+
+fn flag(name: &str, default: bool) -> bool {
+    match env::var(name) {
+        Ok(v) => matches!(
+            v.trim().to_ascii_lowercase().as_str(),
+            "1" | "true" | "yes" | "on"
+        ),
+        Err(_) => default,
+    }
+}
+
+fn num<T: std::str::FromStr>(name: &str, default: T) -> Result<T> {
+    match env::var(name) {
+        Ok(v) if !v.trim().is_empty() => v
+            .trim()
+            .parse::<T>()
+            .ok()
+            .with_context(|| format!("{name} must be a number")),
+        _ => Ok(default),
+    }
+}
+
+impl Config {
+    pub fn from_env() -> Result<Self> {
+        let jwt_secret = var("JWT_SECRET", "");
+        if jwt_secret.len() < 16 {
+            anyhow::bail!("JWT_SECRET must be set (at least 16 characters)");
+        }
+        let s3_endpoint = var("S3_ENDPOINT", "http://localhost:9000");
+        Ok(Self {
+            bind_addr: var("BIND_ADDR", "0.0.0.0:8080"),
+            database_url: env::var("DATABASE_URL").context("DATABASE_URL must be set")?,
+            redis_url: var("REDIS_URL", "redis://localhost:6379"),
+            jwt_secret,
+            access_token_ttl_secs: num("ACCESS_TOKEN_TTL_SECS", 900)?,
+            refresh_token_ttl_days: num("REFRESH_TOKEN_TTL_DAYS", 30)?,
+            dev_otp: flag("DEV_OTP", false),
+            cors_permissive: flag("CORS_PERMISSIVE", true),
+            cors_origins: var("CORS_ORIGINS", "")
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect(),
+            run_jobs: flag("RUN_JOBS", true),
+            jobs_interval_secs: num("JOBS_INTERVAL_SECS", 15)?,
+            s3_public_endpoint: var("S3_PUBLIC_ENDPOINT", &s3_endpoint),
+            s3_endpoint,
+            s3_region: var("S3_REGION", "us-east-1"),
+            s3_bucket: var("S3_BUCKET", "kaarigar-media"),
+            s3_access_key: var("S3_ACCESS_KEY", "kaarigar"),
+            s3_secret_key: var("S3_SECRET_KEY", "kaarigar-secret"),
+            presign_ttl_secs: num("PRESIGN_TTL_SECS", 900)?,
+            estimate_provider: var("ESTIMATE_PROVIDER", "mock"),
+            push_enabled: flag("PUSH_ENABLED", false),
+            expo_push_url: var("EXPO_PUSH_URL", "https://exp.host/--/api/v2/push/send"),
+            expo_access_token: env::var("EXPO_ACCESS_TOKEN")
+                .ok()
+                .filter(|s| !s.trim().is_empty()),
+        })
+    }
+
+    /// Config for tests: everything local, dev OTP on, push off.
+    pub fn for_tests(database_url: String) -> Self {
+        Self {
+            bind_addr: "127.0.0.1:0".into(),
+            database_url,
+            redis_url: env::var("REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379".into()),
+            jwt_secret: "test-secret-test-secret-test-secret".into(),
+            access_token_ttl_secs: 900,
+            refresh_token_ttl_days: 30,
+            dev_otp: true,
+            cors_permissive: true,
+            cors_origins: vec![],
+            run_jobs: false,
+            jobs_interval_secs: 15,
+            s3_endpoint: "http://localhost:9000".into(),
+            s3_public_endpoint: "http://localhost:9000".into(),
+            s3_region: "us-east-1".into(),
+            s3_bucket: "kaarigar-media".into(),
+            s3_access_key: "kaarigar".into(),
+            s3_secret_key: "kaarigar-secret".into(),
+            presign_ttl_secs: 900,
+            estimate_provider: "mock".into(),
+            push_enabled: false,
+            expo_push_url: "http://localhost:1/push".into(),
+            expo_access_token: None,
+        }
+    }
+}
