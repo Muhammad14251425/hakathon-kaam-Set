@@ -17,7 +17,7 @@ import {
 import { guessContentType, uploadFile } from '@/api/upload';
 import { EstimateCard } from '@/components/EstimateCard';
 import { OfflineBanner, PermissionDenied } from '@/components/states';
-import { tradeIcons } from '@/components/trade';
+import { TradeBadge, tradeIcons } from '@/components/trade';
 import {
   Button,
   Chip,
@@ -42,13 +42,20 @@ export default function NewRequest() {
   const { t } = useTranslation();
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ trade?: TradeSlug; record?: string }>();
+  const params = useLocalSearchParams<{
+    trade?: TradeSlug;
+    record?: string;
+    mode?: 'ai' | 'manual';
+  }>();
+  // AI mode (the big "Tap and say" button): voice-first with an AI estimate and detected trade.
+  // Manual mode (a trade tile): the customer already chose the worker type; no AI at all.
+  const aiMode = params.mode !== 'manual';
 
   const [voiceUri, setVoiceUri] = useState<string | null>(null);
   // The upload result is tied to the uri it was made for, so a redo never reuses a stale key.
   const [voiceUpload, setVoiceUpload] = useState<{ uri: string; key: string | null } | null>(null);
   const [media, setMedia] = useState<Media[]>([]);
-  const [showText, setShowText] = useState(false);
+  const [showText, setShowText] = useState(!aiMode);
   const [text, setText] = useState('');
   const [chosenTrade, setChosenTrade] = useState<TradeSlug | null>(params.trade ?? null);
   const [pickingTrade, setPickingTrade] = useState(false);
@@ -65,7 +72,7 @@ export default function NewRequest() {
   const estimateM = useEstimate();
   const create = useCreateRequest();
 
-  const trade: TradeSlug | null = chosenTrade ?? estimate?.trade_slug ?? null;
+  const trade: TradeSlug | null = chosenTrade ?? (aiMode ? estimate?.trade_slug : null) ?? null;
   const preview = usePreviewCount(trade ?? undefined, loc.coords?.lat, loc.coords?.lng);
   const count = preview.data?.counts[String(radius) as '1' | '3' | '5'];
 
@@ -97,7 +104,7 @@ export default function NewRequest() {
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (debounce.current) clearTimeout(debounce.current);
-    if (!hasInput && !chosenTrade) return;
+    if (!aiMode || (!hasInput && !chosenTrade)) return;
     debounce.current = setTimeout(() => {
       estimateM.mutate(
         {
@@ -164,7 +171,7 @@ export default function NewRequest() {
     try {
       const req = await create.mutateAsync({
         trade_slug: trade,
-        description: text.trim() || estimate?.issue || undefined,
+        description: text.trim() || (aiMode ? estimate?.issue : undefined) || undefined,
         voice_key: voiceKey ?? undefined,
         media_keys: mediaKeys,
         lat: loc.coords.lat,
@@ -173,13 +180,30 @@ export default function NewRequest() {
         area_name: area.trim(),
         search_radius_km: radius,
         when_slot: when,
-        ai_estimate: estimate && estimate.trade_slug === trade ? estimate : undefined,
+        ai_estimate: aiMode && estimate && estimate.trade_slug === trade ? estimate : undefined,
       });
       router.replace({ pathname: '/customer/finding', params: { id: req.id } });
     } catch (e) {
       setError(e instanceof Error ? e.message : t('common.error'));
     }
   }
+
+  const tradePicker = (
+    <View className="flex-row flex-wrap gap-2">
+      {TRADE_SLUGS.map((s) => (
+        <Chip
+          key={s}
+          label={t(`trades.${s}`)}
+          icon={tradeIcons[s]}
+          selected={trade === s}
+          onPress={() => {
+            setChosenTrade(s);
+            setPickingTrade(false);
+          }}
+        />
+      ))}
+    </View>
+  );
 
   const sendLabel =
     trade && count !== undefined && count > 0
@@ -189,14 +213,31 @@ export default function NewRequest() {
   return (
     <Screen>
       <OfflineBanner />
-      <Header title={t('newRequest.title')} onBack={() => router.back()} />
+      <Header
+        title={
+          !aiMode && trade
+            ? t('newRequest.manualTitle', { trade: t(`trades.${trade}`) })
+            : t('newRequest.title')
+        }
+        onBack={() => router.back()}
+      />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
         <ScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
+          {!aiMode && trade ? (
+            <TradeCard trade={trade} onChange={() => setPickingTrade((p) => !p)} />
+          ) : null}
+          {!aiMode && pickingTrade ? tradePicker : null}
+
           <View className="gap-3">
-            <VoiceRecorder value={voiceUri} onChange={onVoice} autoStart={params.record === '1'} />
+            {!aiMode ? <T muted>{t('newRequest.manualHint')}</T> : null}
+            <VoiceRecorder
+              value={voiceUri}
+              onChange={onVoice}
+              autoStart={aiMode && params.record === '1'}
+            />
             {voiceUri && voiceUploading ? (
               <T size="sm" muted>
                 {t('newRequest.uploading')}
@@ -282,29 +323,15 @@ export default function NewRequest() {
             ) : null}
           </View>
 
-          <EstimateCard
-            estimate={estimate}
-            loading={estimateM.isPending}
-            trade={trade}
-            onChangeTrade={() => setPickingTrade((p) => !p)}
-          />
-
-          {pickingTrade ? (
-            <View className="flex-row flex-wrap gap-2">
-              {TRADE_SLUGS.map((s) => (
-                <Chip
-                  key={s}
-                  label={t(`trades.${s}`)}
-                  icon={tradeIcons[s]}
-                  selected={trade === s}
-                  onPress={() => {
-                    setChosenTrade(s);
-                    setPickingTrade(false);
-                  }}
-                />
-              ))}
-            </View>
+          {aiMode ? (
+            <EstimateCard
+              estimate={estimate}
+              loading={estimateM.isPending}
+              trade={trade}
+              onChangeTrade={() => setPickingTrade((p) => !p)}
+            />
           ) : null}
+          {aiMode && pickingTrade ? tradePicker : null}
 
           <View>
             <SectionTitle>{t('newRequest.radius')}</SectionTitle>
@@ -383,5 +410,33 @@ export default function NewRequest() {
         </View>
       </KeyboardAvoidingView>
     </Screen>
+  );
+}
+
+/** Manual mode header card: the worker type the customer picked, with a way to change it. */
+function TradeCard({ trade, onChange }: { trade: TradeSlug; onChange: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <View className="flex-row items-center gap-3 rounded-card border border-line bg-soft p-4">
+      <TradeBadge slug={trade} />
+      <View className="flex-1">
+        <T size="xs" muted>
+          {t('newRequest.detectedTrade')}
+        </T>
+        <T weight="bold" size="lg">
+          {t(`trades.${trade}`)}
+        </T>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('common.change')} ${t('newRequest.detectedTrade')}`}
+        onPress={onChange}
+        className="min-h-[44px] justify-center px-2"
+      >
+        <T weight="bold" className="text-brand">
+          {t('common.change')}
+        </T>
+      </Pressable>
+    </View>
   );
 }

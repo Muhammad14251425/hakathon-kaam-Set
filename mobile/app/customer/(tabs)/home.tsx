@@ -21,7 +21,7 @@ export default function CustomerHome() {
   const mine = useMyRequests();
   const last = mine.data?.pages[0]?.items[0];
 
-  const newRequest = (params: { trade?: TradeSlug; record?: '1' }) =>
+  const newRequest = (params: { mode: 'ai' | 'manual'; trade?: TradeSlug; record?: '1' }) =>
     router.push({ pathname: '/customer/new-request', params });
 
   // Pair the trades into rows of two for the grid.
@@ -65,7 +65,7 @@ export default function CustomerHome() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('customer.tapAndSay')}
-          onPress={() => newRequest({ record: '1' })}
+          onPress={() => newRequest({ mode: 'ai', record: '1' })}
           className="items-center gap-4 rounded-card bg-brand px-6 py-8 active:bg-brand-dark"
         >
           <View className="h-24 w-24 items-center justify-center rounded-full bg-white/20">
@@ -89,7 +89,11 @@ export default function CustomerHome() {
             {rows.map((row) => (
               <View key={row.join()} className="flex-row gap-3">
                 {row.map((slug) => (
-                  <TradeTile key={slug} slug={slug} onPress={() => newRequest({ trade: slug })} />
+                  <TradeTile
+                    key={slug}
+                    slug={slug}
+                    onPress={() => newRequest({ mode: 'manual', trade: slug })}
+                  />
                 ))}
               </View>
             ))}

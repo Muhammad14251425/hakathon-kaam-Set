@@ -132,7 +132,9 @@
     "send": "Send to {{count}} nearby {{trade}}",
     "sendNone": "Send request",
     "uploading": "Uploading…",
-    "needSomething": "Add a voice note, photo or a few words first."
+    "needSomething": "Add a voice note, photo or a few words first.",
+    "manualTitle": "Book a {{trade}}",
+    "manualHint": "Tell the worker what's wrong: record a voice note, type a message or add photos. Any one is enough."
   },
   "finding": {
     "title": "Finding workers",
