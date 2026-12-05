@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
 import { useMe, useSaveWorkerProfile } from '@/api/hooks';
@@ -110,7 +110,7 @@ export default function Onboarding() {
         title={t('onboarding.title')}
         onBack={router.canGoBack() ? () => router.back() : undefined}
       />
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <View className="flex-1">
         <ScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
           <View>
             <SectionTitle>{t('onboarding.trade')}</SectionTitle>
@@ -251,7 +251,7 @@ export default function Onboarding() {
             loading={save.isPending}
           />
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Screen>
   );
 }

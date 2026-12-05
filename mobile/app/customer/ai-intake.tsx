@@ -2,15 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Image,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { useAiConfirm, useAiIntake } from '@/api/hooks';
 import type { IntakeTurn, MediaRef, PriceTier, Problem } from '@/api/types';
@@ -66,7 +58,6 @@ export default function AiIntake() {
   const [editMode, setEditMode] = useState<'edit' | 'disagree_level' | null>(null);
   const [editText, setEditText] = useState('');
 
-  const started = bubbles.length > 1;
   const busy = intake.isPending;
   const scrollDown = () => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
 
@@ -223,7 +214,7 @@ export default function AiIntake() {
     <Screen edges={['top', 'bottom']}>
       <OfflineBanner />
       <Header title={t('ai.title')} onBack={() => router.back()} />
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <View className="flex-1">
         <ScrollView
           ref={scroll}
           contentContainerClassName="gap-3 px-4 pb-4"
@@ -364,7 +355,6 @@ export default function AiIntake() {
             {/* Voice first: stopping the recording sends it (with any photos / text) as one turn. */}
             <VoiceRecorder
               value={null}
-              autoStart={!started}
               onChange={(uri) => {
                 if (uri) void sendTurn({ text: text.trim() || null, voiceUri: uri, images });
               }}
@@ -401,7 +391,7 @@ export default function AiIntake() {
             </View>
           </View>
         ) : null}
-      </KeyboardAvoidingView>
+      </View>
     </Screen>
   );
 }

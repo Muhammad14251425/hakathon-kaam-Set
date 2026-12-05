@@ -3,6 +3,7 @@ import * as haptics from '@/lib/haptics';
 import type { ComponentProps, ReactNode } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Pressable,
   Text,
   TextInput,
@@ -86,9 +87,13 @@ export function Screen({
   edges?: Edge[];
   className?: string;
 }) {
+  // Android apps are edge-to-edge (SDK 58), so the window no longer resizes for the keyboard.
+  // Every screen pads itself above the keyboard here; screens must not add their own.
   return (
     <SafeAreaView edges={edges} className={cx('flex-1 bg-bg', className)}>
-      {children}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        {children}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { Image, Pressable, ScrollView, View } from 'react-native';
 
 import { useCreateRequest, useEstimate, usePreviewCount } from '@/api/hooks';
 import {
@@ -241,7 +241,7 @@ export default function NewRequest() {
         }
         onBack={() => router.back()}
       />
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <View className="flex-1">
         <ScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
           {intakeMode && draft.intake ? (
             <IntakeSummary intake={draft.intake} audience="customer" />
@@ -425,7 +425,7 @@ export default function NewRequest() {
             disabled={uploading || !hasInput}
           />
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Screen>
   );
 }
