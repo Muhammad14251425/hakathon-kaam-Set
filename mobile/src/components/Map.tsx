@@ -1,9 +1,12 @@
+import { isRunningInExpoGo } from 'expo';
+import Constants from 'expo-constants';
 import { useEffect, useRef } from 'react';
 import { Platform, View } from 'react-native';
 import MapView, { Circle, Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import type { Coords } from '@/lib/location';
 import { brand } from '@/theme/tokens';
+import { MapFallback } from './MapFallback';
 import { cx } from './ui';
 
 export type MapMarker = Coords & {
@@ -30,13 +33,26 @@ const markerColor = {
   dot: brand.teal,
 } as const;
 
+/**
+ * Android needs a Google Maps key in release builds (Expo Go brings its own). Without one the
+ * native map crashes, so fall back to a placeholder.
+ */
+const mapsAvailable =
+  Platform.OS !== 'android' ||
+  isRunningInExpoGo() ||
+  Constants.expoConfig?.extra?.googleMapsAndroid === true;
+
 function delta(radiusKm?: number) {
   // ~111 km per degree; leave margin around the ring.
   const d = ((radiusKm ?? 1.5) * 2.6) / 111;
   return { latitudeDelta: d, longitudeDelta: d };
 }
 
-export function Map({
+export function Map(props: MapProps) {
+  return mapsAvailable ? <NativeMap {...props} /> : <MapFallback {...props} />;
+}
+
+function NativeMap({
   center,
   radiusKm,
   markers = [],

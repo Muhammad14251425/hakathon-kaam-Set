@@ -299,5 +299,11 @@
       "less_likely": "less likely"
     },
     "safetyDefault": "Switch off the power at the main switch and don't touch the unit."
+  },
+  "map": {
+    "withinKm": "Within {{km}} km of you",
+    "location": "Location",
+    "nearby_one": "{{count}} nearby",
+    "nearby_other": "{{count}} nearby"
   }
 }
