@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { z } from 'zod';
 
 import { ApiError } from '@/api/client';
@@ -49,10 +49,7 @@ export default function PhoneScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <OfflineBanner />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-between px-6 pb-6 pt-12"
-      >
+      <KeyboardAvoidingView behavior="padding" className="flex-1 justify-between px-6 pb-6 pt-12">
         <View className="gap-4">
           <View className="h-20 w-20 items-center justify-center rounded-3xl bg-brand">
             <Icon name="hammer-wrench" size={44} color="#FFFFFF" />

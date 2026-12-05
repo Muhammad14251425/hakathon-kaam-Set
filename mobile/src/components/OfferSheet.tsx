@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSendOffer, useWithdrawOffer } from '@/api/hooks';
@@ -83,7 +83,7 @@ function OfferForm({ item, onClose }: { item: FeedItem; onClose: () => void }) {
         onPress={onClose}
         accessibilityLabel={t('common.cancel')}
       />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView behavior="padding">
         <View
           className="max-h-[85%] rounded-t-3xl bg-bg"
           style={{ paddingBottom: insets.bottom + 12 }}

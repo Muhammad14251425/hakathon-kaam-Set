@@ -2,8 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 
 import { useCreateRequest, useEstimate, usePreviewCount } from '@/api/hooks';
 import {
@@ -43,7 +42,6 @@ const WHENS: WhenSlot[] = ['now', 'this_evening', 'tomorrow'];
 export default function NewRequest() {
   const { t } = useTranslation();
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     trade?: TradeSlug;
     record?: string;
@@ -231,7 +229,7 @@ export default function NewRequest() {
       : t('newRequest.sendNone');
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <OfflineBanner />
       <Header
         title={
@@ -243,10 +241,7 @@ export default function NewRequest() {
         }
         onBack={() => router.back()}
       />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-      >
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
           {intakeMode && draft.intake ? (
             <IntakeSummary intake={draft.intake} audience="customer" />
@@ -421,10 +416,7 @@ export default function NewRequest() {
           ) : null}
         </ScrollView>
 
-        <View
-          className="border-t border-line bg-bg px-5 pt-3"
-          style={{ paddingBottom: insets.bottom + 12 }}
-        >
+        <View className="border-t border-line bg-bg px-5 pt-3" style={{ paddingBottom: 12 }}>
           <Button
             title={sendLabel}
             icon="send"

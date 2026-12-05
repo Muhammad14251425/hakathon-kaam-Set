@@ -48,13 +48,13 @@ export default function WorkerJobScreen() {
 
   if (q.isLoading)
     return (
-      <Screen>
+      <Screen edges={['top', 'bottom']}>
         <ListSkeleton rows={2} />
       </Screen>
     );
   if (q.isError || !job) {
     return (
-      <Screen>
+      <Screen edges={['top', 'bottom']}>
         <Header title={t('worker.activeJob')} onBack={() => router.back()} />
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       </Screen>
@@ -89,7 +89,7 @@ export default function WorkerJobScreen() {
     ]);
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <OfflineBanner />
       <Header
         title={t('worker.activeJob')}

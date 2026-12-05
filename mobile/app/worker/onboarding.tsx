@@ -3,8 +3,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
 import { useMe, useSaveWorkerProfile } from '@/api/hooks';
@@ -37,7 +36,6 @@ type Form = z.infer<typeof schema>;
 
 export default function Onboarding() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const user = useAuth((s) => s.user);
   const setActiveRole = useAuth((s) => s.setActiveRole);
   const me = useMe();
@@ -107,15 +105,12 @@ export default function Onboarding() {
   });
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <Header
         title={t('onboarding.title')}
         onBack={router.canGoBack() ? () => router.back() : undefined}
       />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-      >
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
           <View>
             <SectionTitle>{t('onboarding.trade')}</SectionTitle>
@@ -248,10 +243,7 @@ export default function Onboarding() {
           </View>
           {save.isError ? <T className="text-bad">{save.error.message}</T> : null}
         </ScrollView>
-        <View
-          className="border-t border-line px-5 pt-3"
-          style={{ paddingBottom: insets.bottom + 12 }}
-        >
+        <View className="border-t border-line px-5 pt-3" style={{ paddingBottom: 12 }}>
           <Button
             title={existing ? t('common.save') : t('onboarding.finish')}
             icon="check"

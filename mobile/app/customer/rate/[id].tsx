@@ -2,7 +2,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRate, useRequest } from '@/api/hooks';
 import { NEGATIVE_TAGS, POSITIVE_TAGS } from '@/api/types';
@@ -13,7 +12,6 @@ import { useColors } from '@/theme/tokens';
 export default function Rate() {
   const { t } = useTranslation();
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const req = useRequest(id);
   const rate = useRate();
@@ -24,13 +22,13 @@ export default function Rate() {
   const r = req.data;
   if (req.isLoading)
     return (
-      <Screen>
+      <Screen edges={['top', 'bottom']}>
         <ListSkeleton rows={1} />
       </Screen>
     );
   if (!r)
     return (
-      <Screen>
+      <Screen edges={['top', 'bottom']}>
         <ErrorState error={req.error} onRetry={() => void req.refetch()} />
       </Screen>
     );
@@ -56,7 +54,7 @@ export default function Rate() {
   };
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <Header title="" onBack={() => router.back()} />
       <ScrollView contentContainerClassName="items-center gap-6 px-5 pb-8">
         <Avatar name={worker?.name} size={80} />
@@ -129,7 +127,7 @@ export default function Rate() {
         ) : null}
         {rate.isError ? <T className="text-bad">{rate.error.message}</T> : null}
       </ScrollView>
-      <View className="px-5" style={{ paddingBottom: insets.bottom + 12 }}>
+      <View className="px-5" style={{ paddingBottom: 12 }}>
         {done ? (
           <Button title={t('common.continue')} onPress={() => router.replace('/customer/home')} />
         ) : (

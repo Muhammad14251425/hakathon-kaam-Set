@@ -114,7 +114,7 @@ export default function Finding() {
   ) : undefined;
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <OfflineBanner />
       <Header title={t('finding.title')} onBack={() => router.replace('/customer/home')} />
       {req.isLoading ? (

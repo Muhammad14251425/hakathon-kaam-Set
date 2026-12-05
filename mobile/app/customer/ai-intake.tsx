@@ -6,13 +6,11 @@ import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAiConfirm, useAiIntake } from '@/api/hooks';
 import type { IntakeTurn, MediaRef, PriceTier, Problem } from '@/api/types';
@@ -45,7 +43,6 @@ const nextId = () => `m${++seq}`;
 export default function AiIntake() {
   const { t } = useTranslation();
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const intake = useAiIntake();
   const confirm = useAiConfirm();
   const setDraft = useIntakeDraft((s) => s.set);
@@ -223,13 +220,10 @@ export default function AiIntake() {
   const sendable = !!text.trim() || images.some((i) => i.key);
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <OfflineBanner />
       <Header title={t('ai.title')} onBack={() => router.back()} />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-      >
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView
           ref={scroll}
           contentContainerClassName="gap-3 px-4 pb-4"
@@ -335,7 +329,7 @@ export default function AiIntake() {
         {!result ? (
           <View
             className="gap-3 border-t border-line bg-bg px-4 pt-3"
-            style={{ paddingBottom: insets.bottom + 10 }}
+            style={{ paddingBottom: 10 }}
           >
             {cameraDenied ? (
               <PermissionDenied message={t('permission.camera')} icon="camera-off" />

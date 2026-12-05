@@ -23,14 +23,14 @@ export default function CustomerJob() {
 
   if (req.isLoading) {
     return (
-      <Screen>
+      <Screen edges={['top', 'bottom']}>
         <ListSkeleton rows={2} />
       </Screen>
     );
   }
   if (req.isError || !r) {
     return (
-      <Screen>
+      <Screen edges={['top', 'bottom']}>
         <Header title={t('job.title')} onBack={() => router.back()} />
         <ErrorState error={req.error} onRetry={() => void req.refetch()} />
       </Screen>
@@ -52,7 +52,7 @@ export default function CustomerJob() {
     ]);
 
   return (
-    <Screen>
+    <Screen edges={['top', 'bottom']}>
       <OfflineBanner />
       <Header
         title={t('job.title')}
