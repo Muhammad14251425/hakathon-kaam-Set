@@ -1,0 +1,18 @@
+# EAS uploads the whole git repo for builds; only mobile/ is needed for the app.
+# (.easignore replaces .gitignore for EAS, so the usual ignores are repeated here.)
+apk/
+backend/
+deploy/
+docs/
+.git/
+**/node_modules/
+**/.expo/
+**/.env
+**/.env*.local
+mobile/.claude/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/
+mobile/expo-env.d.ts
+**/*.tsbuildinfo
