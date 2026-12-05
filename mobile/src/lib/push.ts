@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -21,8 +22,14 @@ Notifications.setNotificationHandler({
 
 export type PushPermission = 'granted' | 'denied' | 'undetermined';
 
+/**
+ * Remote push isn't available in Expo Go on Android (SDK 53+); there the app relies on the
+ * WebSocket for live updates. A development build gets real push.
+ */
+export const pushSupported = !(isRunningInExpoGo() && Platform.OS === 'android');
+
 async function getToken(): Promise<string | null> {
-  if (!Device.isDevice) return null;
+  if (!Device.isDevice || !pushSupported) return null;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Jobs and offers',
@@ -53,7 +60,7 @@ export async function ensurePushPermission(): Promise<PushPermission> {
 export function usePushRegistration(role: Role | null) {
   const token = useAuth((s) => s.accessToken);
   useEffect(() => {
-    if (!role || !token) return;
+    if (!role || !token || !pushSupported) return;
     let cancelled = false;
     void (async () => {
       if ((await ensurePushPermission()) !== 'granted') return;
