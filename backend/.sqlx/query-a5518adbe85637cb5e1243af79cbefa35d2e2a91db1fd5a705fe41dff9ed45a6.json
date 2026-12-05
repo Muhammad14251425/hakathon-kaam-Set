@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select id, price_pkr, eta_minutes, note, voice_key, status as \"status: OfferStatus\"\n           from offers where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "price_pkr",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "eta_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "voice_key",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "status: OfferStatus",
+        "type_info": {
+          "Custom": {
+            "name": "offer_status",
+            "kind": {
+              "Enum": [
+                "active",
+                "withdrawn",
+                "accepted",
+                "closed"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "a5518adbe85637cb5e1243af79cbefa35d2e2a91db1fd5a705fe41dff9ed45a6"
+}

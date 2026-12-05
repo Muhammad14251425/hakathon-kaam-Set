@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update job_requests set status = $2, started_at = now(), start_code_attempts = 0,\n           start_code_locked_until = null\n         where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6866ade43df0fe1fecd8f4bee7dad5d7f7e34fd30c1028a353c6a35e563dde1a"
+}

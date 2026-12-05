@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update offers set status = 'accepted', updated_at = now() where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "81fec9c3deb8e0e23c532dcfd6daaea040c77fc30a05dd855fa0149b34201e80"
+}

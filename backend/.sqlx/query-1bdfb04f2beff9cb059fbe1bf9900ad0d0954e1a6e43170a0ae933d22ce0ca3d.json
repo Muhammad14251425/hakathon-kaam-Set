@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update offers set status = 'closed', updated_at = now()\n         where request_id = $1 and status = 'active' and id <> $2\n         returning id, worker_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "worker_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "1bdfb04f2beff9cb059fbe1bf9900ad0d0954e1a6e43170a0ae933d22ce0ca3d"
+}

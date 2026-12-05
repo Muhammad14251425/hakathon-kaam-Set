@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update job_requests set start_code_attempts = $2 where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c77aa01e83dea0749e7fafd269901ff862a59878760f64fefc03f4179d0eacac"
+}

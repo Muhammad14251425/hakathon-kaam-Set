@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update offers set price_pkr = $2, eta_minutes = $3, voice_key = $4, note = $5, updated_at = now()\n         where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d870dc8b5d962f99d7d411ea53975d7bb34a43ca8dbeff0277543f00e8ee199d"
+}

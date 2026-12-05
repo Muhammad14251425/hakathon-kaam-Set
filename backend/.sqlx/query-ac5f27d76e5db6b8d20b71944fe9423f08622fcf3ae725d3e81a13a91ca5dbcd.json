@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select coalesce(sum(o.price_pkr), 0)::int8 as \"earnings!\", count(*) as \"jobs!\"\n           from job_requests r join offers o on o.id = r.accepted_offer_id\n           where o.worker_id = $1 and r.status in ('completed', 'rated')\n             and r.completed_at >= (date_trunc('month', now() at time zone 'Asia/Karachi') at time zone 'Asia/Karachi')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "earnings!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "jobs!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "ac5f27d76e5db6b8d20b71944fe9423f08622fcf3ae725d3e81a13a91ca5dbcd"
+}

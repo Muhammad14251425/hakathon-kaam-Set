@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select thumbs_up, thumbs_down from worker_profiles where user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "thumbs_up",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "thumbs_down",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "8f6d84922035ca73bf1059cfc091e9a3e3f22f6b1a517ea408da3c0e9f369e08"
+}

@@ -1,0 +1,57 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.status as \"status: RequestStatus\",\n                  ST_Y(coalesce(wp.last_location, wp.base_location)::geometry) as lat,\n                  ST_X(coalesce(wp.last_location, wp.base_location)::geometry) as lng,\n                  wp.last_seen_at\n           from job_requests r\n           left join offers o on o.id = r.accepted_offer_id\n           left join worker_profiles wp on wp.user_id = o.worker_id\n           where r.id = $1 and r.customer_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "lat",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 2,
+        "name": "lng",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 3,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "08ab2370e63c3ee8e19677d36748bf6bc56e29868d5106aba818d902ca809681"
+}

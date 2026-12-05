@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.status as \"status: RequestStatus\", r.customer_id\n           from job_requests r\n           join request_dispatches d on d.request_id = r.id and d.worker_id = $2\n           where r.id = $1\n           for update of r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "customer_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5dd8fd4166056d165146b05c5c90ff9de7a581f586a7b0ac4f31e20dc0172534"
+}

@@ -136,3 +136,71 @@ impl TestApp {
 pub fn north(lat: f64, km: f64) -> f64 {
     lat + km / 111.32
 }
+
+pub const LAT: f64 = 24.92;
+pub const LNG: f64 = 67.09;
+pub const ADDRESS: &str = "House 12, Street 4, Block 13-D, Gulshan-e-Iqbal, Karachi";
+
+/// Body for `POST /requests` at (LAT, LNG).
+pub fn request_body(trade: &str, radius: i64) -> Value {
+    serde_json::json!({
+        "trade_slug": trade,
+        "description": "AC is not cooling since yesterday",
+        "media_keys": [],
+        "lat": LAT, "lng": LNG,
+        "address_text": ADDRESS,
+        "area_name": "Gulshan-e-Iqbal, Block 13",
+        "search_radius_km": radius,
+        "when_slot": "now",
+        "ai_estimate": {
+            "trade_slug": trade, "issue": "AC runs but is not cooling",
+            "likely_cause": "Low gas or blocked coils", "usual_job": "Gas top-up and full service",
+            "price_min_pkr": 2500, "price_max_pkr": 4500, "duration_text": "1 to 2 hrs", "confidence": 0.8
+        }
+    })
+}
+
+impl TestApp {
+    /// Create a request and return its id.
+    pub async fn create_request(
+        &self,
+        customer: &Session,
+        trade: &str,
+        radius: i64,
+    ) -> (String, Value) {
+        let (status, body) = self
+            .post(
+                "/api/v1/requests",
+                Some(&customer.token),
+                request_body(trade, radius),
+            )
+            .await;
+        assert_eq!(status, StatusCode::CREATED, "{body}");
+        (body["id"].as_str().expect("id").to_string(), body)
+    }
+
+    pub async fn feed_ids(&self, worker: &Session) -> Vec<String> {
+        let (status, body) = self.get("/api/v1/worker/feed", Some(&worker.token)).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        body["items"]
+            .as_array()
+            .expect("items")
+            .iter()
+            .filter_map(|i| i["id"].as_str().map(str::to_string))
+            .collect()
+    }
+}
+
+/// Every object key anywhere inside a JSON value.
+pub fn all_keys(v: &Value, out: &mut Vec<String>) {
+    match v {
+        Value::Object(m) => {
+            for (k, v) in m {
+                out.push(k.clone());
+                all_keys(v, out);
+            }
+        }
+        Value::Array(a) => a.iter().for_each(|v| all_keys(v, out)),
+        _ => {}
+    }
+}

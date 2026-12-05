@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select request_id from offers where id = $1 and worker_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "request_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a5b42333357bcef5312263d918ca2bf192760dafdf0f185546b0572d1d07f241"
+}

@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.id, r.status as \"status: RequestStatus\", t.slug as trade_slug,\n                  t.name as trade_name, r.area_name, r.description,\n                  (select count(*) from offers o\n                    where o.request_id = r.id and o.status in ('active', 'accepted')) as \"offer_count!\",\n                  ao.price_pkr as \"accepted_price_pkr?\", wu.name as worker_name, r.created_at\n           from job_requests r\n           join trades t on t.id = r.trade_id\n           left join offers ao on ao.id = r.accepted_offer_id\n           left join users wu on wu.id = ao.worker_id\n           where r.customer_id = $1\n             and ($2::timestamptz is null or (r.created_at, r.id) < ($2::timestamptz, $3::uuid))\n           order by r.created_at desc, r.id desc\n           limit $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trade_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "trade_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "area_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "offer_count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "accepted_price_pkr?",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "worker_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "cd90037817f58f75f61ba5726fe140b88c8327f7cad8c8ed9eada18f72e16881"
+}

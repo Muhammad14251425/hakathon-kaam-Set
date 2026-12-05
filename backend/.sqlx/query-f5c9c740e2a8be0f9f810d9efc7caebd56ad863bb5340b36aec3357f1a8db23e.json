@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select exists(\n             select 1 from job_requests r join offers o on o.id = r.accepted_offer_id\n             where o.worker_id = $1 and r.status in ('accepted', 'in_progress')) as \"busy!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "busy!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f5c9c740e2a8be0f9f810d9efc7caebd56ad863bb5340b36aec3357f1a8db23e"
+}

@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select status as \"status: RequestStatus\" from job_requests\n           where id = $1 and customer_id = $2 for update",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ba887b0a395ec4246c2a0df28ccd3e129daba54f219f6468f973bc23fdcf9105"
+}

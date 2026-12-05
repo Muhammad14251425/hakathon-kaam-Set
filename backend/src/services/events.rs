@@ -30,7 +30,9 @@ pub async fn request_ended(
         .publish(customer_id, status_event(request_id, status))
         .await;
     if let Some(w) = accepted_worker {
-        st.realtime.publish(w, status_event(request_id, status)).await;
+        st.realtime
+            .publish(w, status_event(request_id, status))
+            .await;
         st.push
             .notify(
                 &st.db,
@@ -55,7 +57,9 @@ pub async fn request_ended(
                 .publish(w, Event::RequestCancelled { request_id })
                 .await;
         }
-        st.realtime.publish(w, status_event(request_id, status)).await;
+        st.realtime
+            .publish(w, status_event(request_id, status))
+            .await;
     }
 }
 

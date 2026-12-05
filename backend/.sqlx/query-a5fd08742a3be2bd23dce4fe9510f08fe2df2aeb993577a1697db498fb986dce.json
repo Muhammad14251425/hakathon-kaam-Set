@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select status as \"status: OfferStatus\" from offers where id = $1 for update",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: OfferStatus",
+        "type_info": {
+          "Custom": {
+            "name": "offer_status",
+            "kind": {
+              "Enum": [
+                "active",
+                "withdrawn",
+                "accepted",
+                "closed"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a5fd08742a3be2bd23dce4fe9510f08fe2df2aeb993577a1697db498fb986dce"
+}

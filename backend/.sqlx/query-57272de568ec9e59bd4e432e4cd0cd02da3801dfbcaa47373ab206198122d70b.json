@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update offers set status = 'closed', updated_at = now() where request_id = $1 and status = 'active'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "57272de568ec9e59bd4e432e4cd0cd02da3801dfbcaa47373ab206198122d70b"
+}

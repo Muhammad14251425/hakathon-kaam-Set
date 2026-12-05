@@ -12,9 +12,13 @@ use tower_http::{
 use crate::state::AppState;
 
 pub mod auth;
+pub mod estimates;
 pub mod health;
 pub mod me;
+pub mod requests;
 pub mod trades;
+pub mod uploads;
+pub mod worker;
 pub mod worker_profile;
 
 const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
@@ -32,7 +36,16 @@ pub fn router(state: AppState) -> Router {
         .route("/me/push-token", post(me::push_token))
         .route("/worker/profile", post(worker_profile::upsert_profile))
         .route("/worker/status", patch(worker_profile::set_status))
-        .route("/worker/location", post(worker_profile::heartbeat));
+        .route("/worker/location", post(worker_profile::heartbeat))
+        .route("/uploads/presign", post(uploads::presign))
+        .route("/estimates", post(estimates::create))
+        .route("/requests", post(requests::create))
+        .route("/requests/preview-count", get(requests::preview_count))
+        .route("/requests/mine", get(requests::mine))
+        .route("/requests/{id}", get(requests::get_one))
+        .route("/requests/{id}/cancel", post(requests::cancel))
+        .route("/worker/feed", get(worker::feed))
+        .route("/worker/requests/{id}/skip", post(worker::skip));
 
     let cors = cors_layer(&state);
 

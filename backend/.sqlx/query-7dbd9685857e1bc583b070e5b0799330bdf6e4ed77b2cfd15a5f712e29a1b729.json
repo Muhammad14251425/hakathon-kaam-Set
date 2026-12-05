@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.status as \"status: RequestStatus\", r.customer_id, r.start_code,\n                  r.start_code_attempts,\n                  coalesce(r.start_code_locked_until > now(), false) as \"locked!\"\n           from job_requests r join offers o on o.id = r.accepted_offer_id\n           where r.id = $1 and o.worker_id = $2\n           for update of r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "customer_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "start_code",
+        "type_info": "Bpchar"
+      },
+      {
+        "ordinal": 3,
+        "name": "start_code_attempts",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 4,
+        "name": "locked!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "7dbd9685857e1bc583b070e5b0799330bdf6e4ed77b2cfd15a5f712e29a1b729"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into offers (id, request_id, worker_id, price_pkr, eta_minutes, voice_key, note)\n                 values ($1, $2, $3, $4, $5, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eeff567e469ddddb1fbec9fba7ede580b310347f9acd3ee4503dfb73d331ae89"
+}

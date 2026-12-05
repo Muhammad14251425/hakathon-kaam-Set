@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update job_requests set start_code_attempts = 0,\n                   start_code_locked_until = now() + make_interval(mins => $2)\n                 where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "72c752b33807075e7f5f306ae16f708a7dc0282d3ae6f665fad343a325122ace"
+}
