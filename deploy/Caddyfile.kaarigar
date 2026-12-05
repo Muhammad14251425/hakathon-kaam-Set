@@ -1,0 +1,19 @@
+# Appended to the host's /etc/caddy/Caddyfile by deploy/deploy.sh.
+# Caddy gets the TLS certificate automatically once DNS points at this host.
+api.ustaag.phyntech.com {
+	encode zstd gzip
+
+	# Media bucket (path-style S3). Presigned URLs are signed for this host, and Caddy keeps the
+	# Host header, so MinIO's signature check passes.
+	handle /kaarigar-media/* {
+		request_body {
+			max_size 100MB
+		}
+		reverse_proxy 127.0.0.1:9280
+	}
+
+	# API, WebSocket (/api/v1/ws), /health and /docs.
+	handle {
+		reverse_proxy 127.0.0.1:8280
+	}
+}
