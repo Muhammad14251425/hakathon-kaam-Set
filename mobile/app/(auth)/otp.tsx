@@ -35,11 +35,13 @@ export default function OtpScreen() {
     } catch (e) {
       setCode('');
       setError(
-        e instanceof ApiError && e.code === 'RATE_LIMITED'
-          ? t('auth.rateLimited')
-          : e instanceof ApiError && e.status < 500 && e.code !== 'NETWORK'
-            ? t('auth.otpWrong')
-            : t('common.error'),
+        e instanceof ApiError && e.code === 'OTP_SEND_FAILED'
+          ? t('auth.sendFailed')
+          : e instanceof ApiError && e.code === 'RATE_LIMITED'
+            ? t('auth.rateLimited')
+            : e instanceof ApiError && e.status < 500 && e.code !== 'NETWORK'
+              ? t('auth.otpWrong')
+              : t('common.error'),
       );
       input.current?.focus();
     }

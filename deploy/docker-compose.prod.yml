@@ -77,6 +77,9 @@ services:
       LOG_FORMAT: json
     ports:
       - "127.0.0.1:8280:8080"
+    networks:
+      - default
+      - evolution # WhatsApp OTPs: reaches the host's Evolution API at http://evolution:8080
     depends_on:
       postgres:
         condition: service_healthy
@@ -84,6 +87,11 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+
+networks:
+  evolution:
+    name: evolution_default
+    external: true
 
 volumes:
   pgdata:

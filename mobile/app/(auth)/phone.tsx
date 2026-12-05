@@ -35,11 +35,13 @@ export default function PhoneScreen() {
       router.push({ pathname: '/otp', params: { phone: e164 } });
     } catch (e) {
       const msg =
-        e instanceof ApiError && e.code === 'RATE_LIMITED'
-          ? t('auth.rateLimited')
-          : e instanceof ApiError && e.code === 'INVALID_PHONE'
-            ? t('auth.phoneInvalid')
-            : t('common.error');
+        e instanceof ApiError && e.code === 'OTP_SEND_FAILED'
+          ? t('auth.sendFailed')
+          : e instanceof ApiError && e.code === 'RATE_LIMITED'
+            ? t('auth.rateLimited')
+            : e instanceof ApiError && e.code === 'INVALID_PHONE'
+              ? t('auth.phoneInvalid')
+              : t('common.error');
       setError('phone', { message: msg });
     }
   });

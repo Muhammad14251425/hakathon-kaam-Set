@@ -66,9 +66,9 @@
     "phoneLabel": "Your mobile number",
     "phonePlaceholder": "0300 1234567",
     "phoneInvalid": "Enter a Pakistani mobile number, like 0300 1234567",
-    "sendCode": "Send code",
+    "sendCode": "Send code on WhatsApp",
     "otpTitle": "Enter the code",
-    "otpSubtitle": "We sent a 6-digit code to {{phone}}",
+    "otpSubtitle": "We sent a 6-digit code on WhatsApp to {{phone}}",
     "otpWrong": "That code is not right. Try again.",
     "resendIn": "Send again in {{seconds}}s",
     "resend": "Send code again",
@@ -80,7 +80,8 @@
     "roleCustomer": "I need work done",
     "roleCustomerSub": "Find a plumber, electrician, mechanic and more",
     "roleWorker": "I am a worker",
-    "roleWorkerSub": "Get jobs near you and send offers"
+    "roleWorkerSub": "Get jobs near you and send offers",
+    "sendFailed": "Couldn't send the WhatsApp code. Check the number has WhatsApp and try again."
   },
   "customer": {
     "tabHome": "Home",
