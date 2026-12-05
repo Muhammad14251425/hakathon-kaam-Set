@@ -20,6 +20,7 @@ pub mod trades;
 pub mod uploads;
 pub mod worker;
 pub mod worker_profile;
+pub mod workers;
 pub mod ws;
 
 const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
@@ -52,6 +53,18 @@ pub fn router(state: AppState) -> Router {
             "/worker/offers/{id}",
             put(worker::update_offer).delete(worker::withdraw_offer),
         )
+        .route("/requests/{id}/accept", post(requests::accept))
+        .route(
+            "/requests/{id}/worker-location",
+            get(requests::worker_location),
+        )
+        .route("/requests/{id}/rating", post(requests::rate))
+        .route("/worker/jobs", get(worker::jobs))
+        .route("/worker/jobs/{id}", get(worker::job))
+        .route("/worker/jobs/{id}/start", post(worker::start))
+        .route("/worker/jobs/{id}/complete", post(worker::complete))
+        .route("/worker/jobs/{id}/cancel", post(worker::cancel))
+        .route("/workers/{id}", get(workers::public_profile))
         .route("/ws", get(ws::ws));
 
     let cors = cors_layer(&state);
