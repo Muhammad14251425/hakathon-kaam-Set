@@ -5,6 +5,9 @@ name: kaarigar
 
 services:
   postgres:
+    networks:
+      default:
+        aliases: [kaarigar-postgres]
     image: postgis/postgis:16-3.4
     restart: unless-stopped
     environment:
@@ -20,6 +23,9 @@ services:
       retries: 20
 
   redis:
+    networks:
+      default:
+        aliases: [kaarigar-redis]
     image: redis:7
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
@@ -32,6 +38,9 @@ services:
       retries: 20
 
   minio:
+    networks:
+      default:
+        aliases: [kaarigar-minio]
     image: cgr.dev/chainguard/minio:latest
     restart: unless-stopped
     command: server /data
@@ -70,15 +79,17 @@ services:
     env_file: .env
     environment:
       BIND_ADDR: 0.0.0.0:8080
-      DATABASE_URL: postgres://kaarigar:${POSTGRES_PASSWORD}@postgres:5432/kaarigar
-      REDIS_URL: redis://redis:6379
-      S3_ENDPOINT: http://minio:9000
+      DATABASE_URL: postgres://kaarigar:${POSTGRES_PASSWORD}@kaarigar-postgres:5432/kaarigar
+      REDIS_URL: redis://kaarigar-redis:6379
+      S3_ENDPOINT: http://kaarigar-minio:9000
       S3_BUCKET: ${S3_BUCKET:-kaarigar-media}
       LOG_FORMAT: json
     ports:
       - "127.0.0.1:8280:8080"
     networks:
       - default
+      # Evolution's network also has hosts named postgres/redis, so the backend only uses the
+      # unique kaarigar-* aliases above to reach its own services.
       - evolution # WhatsApp OTPs: reaches the host's Evolution API at http://evolution:8080
     depends_on:
       postgres:
