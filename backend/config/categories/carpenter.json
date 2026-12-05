@@ -1,0 +1,130 @@
+{
+  "slug": "carpenter",
+  "name": "Carpenter",
+  "description": "Doors, wardrobes, cabinets, beds, hinges, locks and wooden furniture.",
+  "keywords": [
+    "carpenter",
+    "door",
+    "darwaza",
+    "wardrobe",
+    "almari",
+    "cabinet",
+    "hinge",
+    "kabza",
+    "lock",
+    "bed",
+    "table",
+    "wood",
+    "lakri"
+  ],
+  "issue_types": [
+    {
+      "key": "hinge_door",
+      "label": "Door or cabinet hinge problem",
+      "typical_level": 1,
+      "keywords": [
+        "hinge",
+        "kabza",
+        "door",
+        "darwaza",
+        "almari"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Loose or broken hinge",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Stripped screw holes",
+          "likelihood": "possible"
+        }
+      ]
+    },
+    {
+      "key": "lock",
+      "label": "Lock or handle not working",
+      "typical_level": 2,
+      "keywords": [
+        "lock",
+        "tala",
+        "handle"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Worn lock mechanism",
+          "likelihood": "more_likely"
+        }
+      ]
+    },
+    {
+      "key": "furniture_repair",
+      "label": "Broken furniture",
+      "typical_level": 2,
+      "keywords": [
+        "broken",
+        "toot",
+        "bed",
+        "table",
+        "chair",
+        "kursi"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Loose joints",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Broken wood part",
+          "likelihood": "possible"
+        }
+      ]
+    }
+  ],
+  "symptoms": [
+    "Door or cabinet hinge problem",
+    "Lock or handle not working",
+    "Broken furniture"
+  ],
+  "clarifying_questions": [
+    {
+      "id": "main",
+      "purpose": "Narrows down the cause and the amount of work.",
+      "question": {
+        "en": "Is anything broken, or is it just loose?",
+        "roman_ur": "Kuch toota hai ya sirf dheela hai?"
+      },
+      "quick_replies": {
+        "en": [
+          "Broken",
+          "Just loose",
+          "Not sure"
+        ],
+        "roman_ur": [
+          "Toota hai",
+          "Sirf dheela",
+          "Pata nahi"
+        ]
+      },
+      "suggest_image": true
+    }
+  ],
+  "safety_triggers": [],
+  "level_examples": {
+    "1": [
+      "Tightening hinges",
+      "Fixing a loose handle"
+    ],
+    "2": [
+      "Replacing hinges",
+      "Lock replacement"
+    ],
+    "3": [
+      "Rebuilding a drawer",
+      "Door replacement"
+    ],
+    "4": [
+      "Custom furniture",
+      "Kitchen cabinets"
+    ]
+  }
+}

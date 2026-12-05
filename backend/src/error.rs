@@ -12,6 +12,9 @@ use utoipa::ToSchema;
 pub enum AppError {
     #[error("{0}")]
     Validation(String),
+    /// Bad file / media (400 with code VALIDATION, per the AI intake contract).
+    #[error("{0}")]
+    BadRequest(String),
     #[error("{0}")]
     InvalidPhone(String),
     #[error("{0}")]
@@ -58,6 +61,7 @@ impl AppError {
     pub fn status_and_code(&self) -> (StatusCode, &'static str) {
         match self {
             AppError::Validation(_) => (StatusCode::UNPROCESSABLE_ENTITY, "VALIDATION"),
+            AppError::BadRequest(_) => (StatusCode::BAD_REQUEST, "VALIDATION"),
             AppError::InvalidPhone(_) => (StatusCode::UNPROCESSABLE_ENTITY, "INVALID_PHONE"),
             AppError::RateLimited(_) => (StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED"),
             AppError::InvalidOtp(_) => (StatusCode::UNAUTHORIZED, "INVALID_OTP"),

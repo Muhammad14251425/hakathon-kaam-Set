@@ -59,7 +59,7 @@ pub async fn request_code(st: &AppState, phone: &str) -> Result<(), AppError> {
         tracing::info!(%phone, %code, "DEV OTP code (123456 also accepted)");
     }
     let message = format!(
-        "Your Kaarigar code is {code}. It expires in {} minutes. Don't share it with anyone.",
+        "Your KAAMSET code is {code}. It expires in {} minutes. Don't share it with anyone.",
         OTP_TTL_SECS / 60
     );
     if let Err(e) = st.sms.send(phone, &message).await {

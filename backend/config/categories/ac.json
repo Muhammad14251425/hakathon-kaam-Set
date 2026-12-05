@@ -1,0 +1,127 @@
+{
+  "slug": "ac",
+  "name": "AC technician",
+  "description": "Split, window and inverter air conditioners: cooling problems, water leaks, noise, power faults, error codes, service, installation.",
+  "keywords": ["ac", "a.c", "air conditioner", "aircon", "split", "inverter", "cooling", "thanda", "thandak", "compressor", "outdoor unit", "indoor unit", "gas refill"],
+  "issue_types": [
+    {
+      "key": "not_cooling", "label": "Runs but does not cool", "typical_level": 2,
+      "keywords": ["not cooling", "no cooling", "thanda nahi", "thandak nahi", "garam hawa", "warm air", "hot air", "cooling kam"],
+      "possible_causes": [
+        { "cause": "Dirty filters or coils blocking airflow", "likelihood": "more_likely" },
+        { "cause": "Low refrigerant gas, possibly from a leak", "likelihood": "possible" },
+        { "cause": "Outdoor fan or capacitor fault", "likelihood": "possible" },
+        { "cause": "Compressor problem", "likelihood": "less_likely" }
+      ]
+    },
+    {
+      "key": "water_leak", "label": "Water leaking from the indoor unit", "typical_level": 2,
+      "keywords": ["leak", "leaking", "pani", "water dripping", "tapak", "tapakna"],
+      "possible_causes": [
+        { "cause": "Blocked drain pipe", "likelihood": "more_likely" },
+        { "cause": "Dirty filter causing ice and overflow", "likelihood": "possible" },
+        { "cause": "Indoor unit not level", "likelihood": "less_likely" }
+      ]
+    },
+    {
+      "key": "not_turning_on", "label": "Does not turn on", "typical_level": 2,
+      "keywords": ["not turning on", "not starting", "on nahi", "start nahi", "chal nahi", "dead", "no power", "remote not working"],
+      "possible_causes": [
+        { "cause": "Power supply, breaker or stabilizer issue", "likelihood": "more_likely" },
+        { "cause": "Remote or receiver fault", "likelihood": "possible" },
+        { "cause": "Control board fault", "likelihood": "less_likely" }
+      ]
+    },
+    {
+      "key": "noise", "label": "Strange noise or vibration", "typical_level": 2,
+      "keywords": ["noise", "awaz", "shor", "vibration", "rattling", "khar khar"],
+      "possible_causes": [
+        { "cause": "Loose panel or mounting", "likelihood": "more_likely" },
+        { "cause": "Fan blade touching or worn fan motor bearing", "likelihood": "possible" },
+        { "cause": "Compressor noise", "likelihood": "less_likely" }
+      ]
+    },
+    {
+      "key": "ice_on_pipe", "label": "Ice on pipes or coil", "typical_level": 3,
+      "keywords": ["ice", "barf", "frost", "jam gayi"],
+      "possible_causes": [
+        { "cause": "Low refrigerant gas from a leak", "likelihood": "more_likely" },
+        { "cause": "Very dirty filter or coil", "likelihood": "possible" },
+        { "cause": "Indoor fan not running properly", "likelihood": "possible" }
+      ]
+    },
+    {
+      "key": "error_code", "label": "Error code or blinking light", "typical_level": 3,
+      "keywords": ["error", "code", "blinking", "blink", "display"],
+      "possible_causes": [
+        { "cause": "Sensor fault", "likelihood": "possible" },
+        { "cause": "Communication fault between indoor and outdoor unit", "likelihood": "possible" },
+        { "cause": "Control board or inverter board fault", "likelihood": "possible" }
+      ]
+    },
+    {
+      "key": "bad_smell", "label": "Bad smell from the AC", "typical_level": 1,
+      "keywords": ["smell", "badbu", "boo"],
+      "possible_causes": [
+        { "cause": "Dirty filter or mould in the indoor unit", "likelihood": "more_likely" },
+        { "cause": "Blocked drain tray", "likelihood": "possible" }
+      ]
+    },
+    {
+      "key": "service", "label": "General service or cleaning", "typical_level": 1,
+      "keywords": ["service", "servicing", "clean", "cleaning", "safai", "filter", "wash"],
+      "possible_causes": [{ "cause": "Routine maintenance", "likelihood": "more_likely" }]
+    },
+    {
+      "key": "installation", "label": "Installation, removal or shifting", "typical_level": 4,
+      "keywords": ["install", "installation", "lagwana", "lagana", "shift", "shifting", "uninstall", "utarna"],
+      "possible_causes": [{ "cause": "Installation work, needs site inspection", "likelihood": "more_likely" }]
+    }
+  ],
+  "symptoms": [
+    "blows warm or room-temperature air", "cooling weak", "water dripping indoors", "ice on copper pipe",
+    "outdoor fan not spinning", "loud noise", "trips the breaker", "error code on display", "bad smell", "does not turn on"
+  ],
+  "clarifying_questions": [
+    {
+      "id": "outdoor_fan",
+      "purpose": "Separates airflow/filter problems from outdoor unit, capacitor or gas problems.",
+      "question": {
+        "en": "When the AC is on, is the fan of the outdoor unit spinning?",
+        "roman_ur": "Jab AC on hota hai, kya bahar wale unit ka pankha ghoomta hai?",
+        "ur": "جب اے سی آن ہوتا ہے تو کیا باہر والے یونٹ کا پنکھا گھومتا ہے؟"
+      },
+      "quick_replies": {
+        "en": ["Yes, it spins", "No, it doesn't", "I can't check"],
+        "roman_ur": ["Haan, ghoomta hai", "Nahi ghoomta", "Check nahi kar sakta"],
+        "ur": ["ہاں، گھومتا ہے", "نہیں گھومتا", "چیک نہیں کر سکتا"]
+      },
+      "suggest_image": true
+    },
+    {
+      "id": "when_started",
+      "purpose": "Recent sudden failure vs gradual decline.",
+      "question": {
+        "en": "Did this start suddenly, or has it been getting worse slowly?",
+        "roman_ur": "Yeh achanak shuru hua ya aahista aahista kharab hua?",
+        "ur": "یہ اچانک شروع ہوا یا آہستہ آہستہ خراب ہوا؟"
+      },
+      "quick_replies": {
+        "en": ["Suddenly", "Slowly", "Not sure"],
+        "roman_ur": ["Achanak", "Aahista aahista", "Pata nahi"],
+        "ur": ["اچانک", "آہستہ آہستہ", "معلوم نہیں"]
+      },
+      "suggest_image": false
+    }
+  ],
+  "safety_triggers": [
+    "burning smell", "burning", "jalne ki", "jal raha", "spark", "sparks", "chingari", "smoke", "smoking", "dhuan", "dhuwan",
+    "exposed wire", "nangi taar", "gas smell", "gas ki boo", "shock", "current lag", "current aa", "fire", "aag"
+  ],
+  "level_examples": {
+    "1": ["Filter cleaning", "Remote battery or pairing", "Resetting a tripped breaker", "Bad smell from a dirty filter"],
+    "2": ["Full service with coil wash", "Clearing a blocked drain pipe", "Replacing a capacitor", "Tightening a loose panel"],
+    "3": ["Gas refill after fixing a leak", "Replacing the outdoor fan motor", "Replacing a control board", "Fixing ice on pipes from a gas leak"],
+    "4": ["Compressor replacement", "Installation or shifting", "Multiple faults", "Any safety warning or cause that cannot be narrowed down"]
+  }
+}

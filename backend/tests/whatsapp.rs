@@ -65,7 +65,7 @@ async fn sender_posts_digits_with_apikey() {
     let (url, mock) = mock_evolution(StatusCode::CREATED).await;
     let sender = WhatsAppSender::new(&url, "secret-key", "kaarigar");
     sender
-        .send("+923001234567", "Your Kaarigar code is 123456.")
+        .send("+923001234567", "Your KAAMSET code is 123456.")
         .await
         .expect("send");
     let calls = calls(&mock);
@@ -75,7 +75,7 @@ async fn sender_posts_digits_with_apikey() {
     assert_eq!(key.as_deref(), Some("secret-key"));
     assert_eq!(
         body,
-        &json!({"number": "923001234567", "text": "Your Kaarigar code is 123456."})
+        &json!({"number": "923001234567", "text": "Your KAAMSET code is 123456."})
     );
 }
 
@@ -110,7 +110,7 @@ async fn otp_request_sends_whatsapp_message(pool: PgPool) {
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].2["number"], phone.trim_start_matches('+'));
     let text = calls[0].2["text"].as_str().expect("text");
-    assert!(text.starts_with("Your Kaarigar code is "), "{text}");
+    assert!(text.starts_with("Your KAAMSET code is "), "{text}");
     assert!(
         text.ends_with(". It expires in 5 minutes. Don't share it with anyone."),
         "{text}"

@@ -1,0 +1,10 @@
+{
+  "currency": "PKR",
+  "disclaimer": "Indicative estimate only. The final price depends on the technician's inspection and is agreed with the customer in the app.",
+  "levels": {
+    "1": { "label": "Simple fix", "mode": "fixed_range", "price_min": 1000, "price_max": 1000 },
+    "2": { "label": "Standard repair", "mode": "fixed_range", "price_min": 1500, "price_max": 2500 },
+    "3": { "label": "Major repair", "mode": "fixed_range", "price_min": 5000, "price_max": 10000 },
+    "4": { "label": "Request a quote", "mode": "request_quote", "price_min": null, "price_max": null }
+  }
+}

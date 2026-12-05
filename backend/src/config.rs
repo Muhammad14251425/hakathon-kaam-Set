@@ -32,7 +32,20 @@ pub struct Config {
     pub evolution_url: Option<String>,
     pub evolution_api_key: Option<String>,
     pub evolution_instance: Option<String>,
+    /// `mock` (default) or `openai`.
+    pub ai_provider: String,
+    pub openai_api_key: Option<String>,
+    pub openai_base_url: String,
+    pub openai_model: String,
+    pub openai_transcribe_model: String,
+    pub ai_config_dir: String,
+    pub ai_timeout_secs: u64,
 }
+
+/// Default vision chat model (checked against OpenAI's model list, Dec 2026).
+pub const DEFAULT_OPENAI_MODEL: &str = "gpt-6.2-sol";
+/// Default transcription model; replaces whisper-1 / gpt-4o-*-transcribe (shut down 2027-02-26).
+pub const DEFAULT_TRANSCRIBE_MODEL: &str = "gpt-transcribe";
 
 fn opt(name: &str) -> Option<String> {
     env::var(name)
@@ -82,6 +95,16 @@ impl Config {
             opt("EVOLUTION_API_KEY"),
             opt("EVOLUTION_INSTANCE"),
         );
+        let ai_provider = var("AI_PROVIDER", "mock").to_ascii_lowercase();
+        let openai_api_key = opt("OPENAI_API_KEY");
+        match ai_provider.as_str() {
+            "mock" => {}
+            "openai" if openai_api_key.is_none() => {
+                anyhow::bail!("AI_PROVIDER=openai needs OPENAI_API_KEY (or set AI_PROVIDER=mock)")
+            }
+            "openai" => {}
+            other => anyhow::bail!("AI_PROVIDER must be `mock` or `openai`, got `{other}`"),
+        }
         match otp_sender.as_str() {
             "log" => {}
             "whatsapp" => {
@@ -130,6 +153,13 @@ impl Config {
             evolution_url,
             evolution_api_key,
             evolution_instance,
+            ai_provider,
+            openai_api_key,
+            openai_base_url: var("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+            openai_model: var("OPENAI_MODEL", DEFAULT_OPENAI_MODEL),
+            openai_transcribe_model: var("OPENAI_TRANSCRIBE_MODEL", DEFAULT_TRANSCRIBE_MODEL),
+            ai_config_dir: var("AI_CONFIG_DIR", "config"),
+            ai_timeout_secs: num("AI_TIMEOUT_SECS", 25)?,
         })
     }
 
@@ -162,6 +192,13 @@ impl Config {
             evolution_url: None,
             evolution_api_key: None,
             evolution_instance: None,
+            ai_provider: "mock".into(),
+            openai_api_key: None,
+            openai_base_url: "http://127.0.0.1:1".into(),
+            openai_model: DEFAULT_OPENAI_MODEL.into(),
+            openai_transcribe_model: DEFAULT_TRANSCRIBE_MODEL.into(),
+            ai_config_dir: "config".into(),
+            ai_timeout_secs: 25,
         }
     }
 }

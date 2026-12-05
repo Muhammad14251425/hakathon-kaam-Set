@@ -4,6 +4,7 @@ use redis::aio::ConnectionManager;
 use sqlx::PgPool;
 
 use crate::{
+    ai::Ai,
     auth::sms::{LogSmsSender, SmsSender, WhatsAppSender},
     config::Config,
     jobs,
@@ -26,6 +27,7 @@ pub struct AppState {
     pub estimator: Arc<dyn EstimateProvider>,
     pub realtime: Realtime,
     pub push: Push,
+    pub ai: Ai,
 }
 
 impl AppState {
@@ -50,7 +52,9 @@ impl AppState {
             },
             _ => Arc::new(LogSmsSender),
         };
+        let ai = Ai::from_config(&cfg)?;
         Ok(Self {
+            ai,
             storage: Storage::new(&cfg),
             push: Push::new(&cfg),
             realtime: Realtime::new(redis.clone()),

@@ -1,0 +1,120 @@
+{
+  "slug": "painter",
+  "name": "Painter",
+  "description": "Wall painting, damp patches, seepage, touch-ups and polish.",
+  "keywords": [
+    "painter",
+    "paint",
+    "rang",
+    "wall",
+    "deewar",
+    "damp",
+    "seepage",
+    "seelan",
+    "polish",
+    "whitewash"
+  ],
+  "issue_types": [
+    {
+      "key": "damp",
+      "label": "Damp patches or seepage",
+      "typical_level": 3,
+      "keywords": [
+        "damp",
+        "seepage",
+        "seelan",
+        "geela",
+        "peeling"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Water seepage from outside or a pipe",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Roof leak",
+          "likelihood": "possible"
+        }
+      ]
+    },
+    {
+      "key": "repaint_room",
+      "label": "Repaint a room",
+      "typical_level": 3,
+      "keywords": [
+        "paint",
+        "rang",
+        "room",
+        "kamra"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Planned painting work",
+          "likelihood": "more_likely"
+        }
+      ]
+    },
+    {
+      "key": "touch_up",
+      "label": "Small touch-up",
+      "typical_level": 1,
+      "keywords": [
+        "touch",
+        "chhota",
+        "spot",
+        "daag"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Minor marks or scratches",
+          "likelihood": "more_likely"
+        }
+      ]
+    }
+  ],
+  "symptoms": [
+    "Damp patches or seepage",
+    "Repaint a room",
+    "Small touch-up"
+  ],
+  "clarifying_questions": [
+    {
+      "id": "main",
+      "purpose": "Narrows down the cause and the amount of work.",
+      "question": {
+        "en": "How big is the area: one patch, one wall, or a whole room?",
+        "roman_ur": "Kitna area hai: ek daag, ek deewar, ya poora kamra?"
+      },
+      "quick_replies": {
+        "en": [
+          "One patch",
+          "One wall",
+          "Whole room"
+        ],
+        "roman_ur": [
+          "Ek daag",
+          "Ek deewar",
+          "Poora kamra"
+        ]
+      },
+      "suggest_image": true
+    }
+  ],
+  "safety_triggers": [],
+  "level_examples": {
+    "1": [
+      "Small touch-up"
+    ],
+    "2": [
+      "Painting one small wall"
+    ],
+    "3": [
+      "Damp treatment and repaint of one wall",
+      "Painting one room"
+    ],
+    "4": [
+      "Whole house painting",
+      "Seepage with unknown source"
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "slug": "electrician",
+  "name": "Electrician",
+  "description": "Fans, switches, wiring, lights, sockets, breakers and UPS.",
+  "keywords": [
+    "electrician",
+    "bijli",
+    "fan",
+    "pankha",
+    "switch",
+    "socket",
+    "wiring",
+    "light",
+    "breaker",
+    "ups",
+    "board",
+    "taar"
+  ],
+  "issue_types": [
+    {
+      "key": "fan_fault",
+      "label": "Fan not working or slow",
+      "typical_level": 2,
+      "keywords": [
+        "fan",
+        "pankha",
+        "slow",
+        "dheema"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Capacitor fault",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Regulator or switch fault",
+          "likelihood": "possible"
+        },
+        {
+          "cause": "Motor winding fault",
+          "likelihood": "less_likely"
+        }
+      ]
+    },
+    {
+      "key": "switch_socket",
+      "label": "Faulty switch or socket",
+      "typical_level": 1,
+      "keywords": [
+        "switch",
+        "socket",
+        "plug"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Loose or burnt switch",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Loose wiring behind the board",
+          "likelihood": "possible"
+        }
+      ]
+    },
+    {
+      "key": "power_trip",
+      "label": "Breaker trips or no power",
+      "typical_level": 3,
+      "keywords": [
+        "trip",
+        "breaker",
+        "no power",
+        "bijli nahi",
+        "short"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Short circuit in an appliance or line",
+          "likelihood": "possible"
+        },
+        {
+          "cause": "Overloaded circuit",
+          "likelihood": "possible"
+        }
+      ]
+    }
+  ],
+  "symptoms": [
+    "Fan not working or slow",
+    "Faulty switch or socket",
+    "Breaker trips or no power"
+  ],
+  "clarifying_questions": [
+    {
+      "id": "main",
+      "purpose": "Narrows down the cause and the amount of work.",
+      "question": {
+        "en": "Is the problem in one room or the whole house?",
+        "roman_ur": "Masla ek kamre mein hai ya poore ghar mein?"
+      },
+      "quick_replies": {
+        "en": [
+          "One room",
+          "Whole house",
+          "Not sure"
+        ],
+        "roman_ur": [
+          "Ek kamra",
+          "Poora ghar",
+          "Pata nahi"
+        ]
+      },
+      "suggest_image": false
+    }
+  ],
+  "safety_triggers": [
+    "spark",
+    "sparks",
+    "chingari",
+    "burning",
+    "jalne ki",
+    "smoke",
+    "dhuan",
+    "shock",
+    "current lag",
+    "exposed wire",
+    "nangi taar",
+    "fire",
+    "aag"
+  ],
+  "level_examples": {
+    "1": [
+      "Replacing a switch",
+      "Tightening a loose connection"
+    ],
+    "2": [
+      "Replacing a fan capacitor",
+      "Fixing a socket",
+      "Installing a light"
+    ],
+    "3": [
+      "Fixing a tripping circuit",
+      "Fan motor rewinding"
+    ],
+    "4": [
+      "House rewiring",
+      "Any sparks or burning smell",
+      "Main board faults"
+    ]
+  }
+}

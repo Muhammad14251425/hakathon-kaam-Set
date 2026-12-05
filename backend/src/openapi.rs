@@ -11,9 +11,9 @@ use crate::{error, models, routes, services};
 #[derive(OpenApi)]
 #[openapi(
     info(
-        title = "Kaarigar API",
+        title = "KAAMSET API",
         version = "1.0.0",
-        description = "MVP1 API for Kaarigar, a marketplace for home and vehicle repair work in Karachi. \
+        description = "MVP1 API for KAAMSET, a marketplace for home and vehicle repair work in Karachi. \
             All routes are under `/api/v1`. Errors: `{\"error\":{\"code\",\"message\"}}`. \
             Realtime events: WebSocket `/api/v1/ws?token=<access token>` (see docs/API.md)."
     ),
@@ -52,6 +52,8 @@ use crate::{error, models, routes, services};
         routes::worker::cancel,
         routes::workers::public_profile,
         routes::ws::ws,
+        routes::ai::intake,
+        routes::ai::price_tier,
     ),
     components(schemas(
         error::ErrorBody,
@@ -72,13 +74,19 @@ use crate::{error, models, routes, services};
         models::OfferStatus,
         services::estimate::Estimate,
         services::storage::UploadKind,
+        crate::ai::types::Problem,
+        crate::ai::types::PriceTier,
+        crate::ai::types::AiIntake,
+        crate::ai::types::Turn,
+        crate::ai::types::MediaRef,
     )),
     modifiers(&BearerAuth),
     tags(
         (name = "meta"), (name = "auth"), (name = "me"), (name = "uploads"),
         (name = "requests", description = "Customer side"),
         (name = "worker", description = "Worker side"),
-        (name = "realtime")
+        (name = "realtime"),
+        (name = "ai", description = "AI problem intake")
     )
 )]
 pub struct ApiDoc;
@@ -113,7 +121,7 @@ pub async fn swagger_ui() -> Html<&'static str> {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Kaarigar API</title>
+  <title>KAAMSET API</title>
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
 </head>
 <body>

@@ -1,0 +1,140 @@
+{
+  "slug": "plumber",
+  "name": "Plumber",
+  "description": "Taps, pipes, leaks, drains, toilets, water tanks and motors.",
+  "keywords": [
+    "plumber",
+    "tap",
+    "nal",
+    "pipe",
+    "leak",
+    "drain",
+    "toilet",
+    "flush",
+    "geyser",
+    "tanki",
+    "motor",
+    "pani"
+  ],
+  "issue_types": [
+    {
+      "key": "leak",
+      "label": "Leaking tap or pipe",
+      "typical_level": 2,
+      "keywords": [
+        "leak",
+        "tapak",
+        "drip",
+        "pani gir"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Worn washer or loose joint",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Cracked pipe",
+          "likelihood": "possible"
+        }
+      ]
+    },
+    {
+      "key": "blocked_drain",
+      "label": "Blocked drain or toilet",
+      "typical_level": 2,
+      "keywords": [
+        "block",
+        "choke",
+        "band",
+        "drain",
+        "gutter"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Debris or grease in the drain",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Blockage deeper in the main line",
+          "likelihood": "possible"
+        }
+      ]
+    },
+    {
+      "key": "no_water",
+      "label": "No water or low pressure",
+      "typical_level": 3,
+      "keywords": [
+        "no water",
+        "pani nahi",
+        "pressure",
+        "motor"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Water motor or pump fault",
+          "likelihood": "possible"
+        },
+        {
+          "cause": "Empty or blocked tank line",
+          "likelihood": "possible"
+        }
+      ]
+    }
+  ],
+  "symptoms": [
+    "Leaking tap or pipe",
+    "Blocked drain or toilet",
+    "No water or low pressure"
+  ],
+  "clarifying_questions": [
+    {
+      "id": "main",
+      "purpose": "Narrows down the cause and the amount of work.",
+      "question": {
+        "en": "Is water leaking right now, or only when the tap is used?",
+        "roman_ur": "Kya pani abhi bhi tapak raha hai, ya sirf nal chalane par?"
+      },
+      "quick_replies": {
+        "en": [
+          "Leaking all the time",
+          "Only when used",
+          "Not sure"
+        ],
+        "roman_ur": [
+          "Har waqt",
+          "Sirf chalane par",
+          "Pata nahi"
+        ]
+      },
+      "suggest_image": true
+    }
+  ],
+  "safety_triggers": [
+    "water near electric",
+    "pani bijli",
+    "shock",
+    "current"
+  ],
+  "level_examples": {
+    "1": [
+      "Replacing a washer",
+      "Tightening a joint",
+      "Unblocking a sink trap"
+    ],
+    "2": [
+      "Replacing a tap",
+      "Clearing a blocked drain",
+      "Fixing a toilet flush"
+    ],
+    "3": [
+      "Replacing a section of pipe",
+      "Water motor repair"
+    ],
+    "4": [
+      "Rewiring plumbing lines",
+      "Hidden leak inside a wall",
+      "Multiple faults"
+    ]
+  }
+}

@@ -11,6 +11,7 @@ use tower_http::{
 
 use crate::{openapi, state::AppState};
 
+pub mod ai;
 pub mod auth;
 pub mod estimates;
 pub mod health;
@@ -65,6 +66,8 @@ pub fn router(state: AppState) -> Router {
         .route("/worker/jobs/{id}/complete", post(worker::complete))
         .route("/worker/jobs/{id}/cancel", post(worker::cancel))
         .route("/workers/{id}", get(workers::public_profile))
+        .route("/ai/intake", post(ai::intake))
+        .route("/ai/price-tier", post(ai::price_tier))
         .route("/ws", get(ws::ws));
 
     let cors = cors_layer(&state);

@@ -1,0 +1,140 @@
+{
+  "slug": "mechanic",
+  "name": "Mechanic",
+  "description": "Cars and motorbikes: starting problems, battery, brakes, engine noise, tyres.",
+  "keywords": [
+    "mechanic",
+    "car",
+    "gari",
+    "gaari",
+    "bike",
+    "motorcycle",
+    "engine",
+    "battery",
+    "brake",
+    "tyre",
+    "tire",
+    "puncture"
+  ],
+  "issue_types": [
+    {
+      "key": "no_start",
+      "label": "Vehicle does not start",
+      "typical_level": 2,
+      "keywords": [
+        "start nahi",
+        "not start",
+        "won't start",
+        "clicking",
+        "self"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Weak or dead battery",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Starter motor fault",
+          "likelihood": "possible"
+        },
+        {
+          "cause": "Fuel supply problem",
+          "likelihood": "less_likely"
+        }
+      ]
+    },
+    {
+      "key": "brakes",
+      "label": "Brake problem",
+      "typical_level": 3,
+      "keywords": [
+        "brake",
+        "break"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Worn brake pads",
+          "likelihood": "more_likely"
+        },
+        {
+          "cause": "Brake fluid leak",
+          "likelihood": "possible"
+        }
+      ]
+    },
+    {
+      "key": "puncture",
+      "label": "Flat tyre or puncture",
+      "typical_level": 1,
+      "keywords": [
+        "puncture",
+        "flat",
+        "pancher",
+        "tyre",
+        "tire"
+      ],
+      "possible_causes": [
+        {
+          "cause": "Puncture",
+          "likelihood": "more_likely"
+        }
+      ]
+    }
+  ],
+  "symptoms": [
+    "Vehicle does not start",
+    "Brake problem",
+    "Flat tyre or puncture"
+  ],
+  "clarifying_questions": [
+    {
+      "id": "main",
+      "purpose": "Narrows down the cause and the amount of work.",
+      "question": {
+        "en": "When you try to start it, do you hear a clicking sound or nothing at all?",
+        "roman_ur": "Start karte waqt click ki awaz aati hai ya bilkul kuch nahi?"
+      },
+      "quick_replies": {
+        "en": [
+          "Clicking",
+          "Nothing",
+          "Engine turns but won't start"
+        ],
+        "roman_ur": [
+          "Click ki awaz",
+          "Kuch nahi",
+          "Engine ghoomta hai par start nahi hota"
+        ]
+      },
+      "suggest_image": false
+    }
+  ],
+  "safety_triggers": [
+    "fuel smell",
+    "petrol ki boo",
+    "smoke",
+    "dhuan",
+    "fire",
+    "aag",
+    "brake fail"
+  ],
+  "level_examples": {
+    "1": [
+      "Puncture repair",
+      "Battery jump start"
+    ],
+    "2": [
+      "Battery replacement",
+      "Spark plug change"
+    ],
+    "3": [
+      "Brake pad replacement",
+      "Starter motor repair"
+    ],
+    "4": [
+      "Engine overhaul",
+      "Gearbox problems",
+      "Unknown engine noise"
+    ]
+  }
+}
