@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update job_requests set search_radius_km = $2, radius_expanded_at = now() where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "09c3d64e5939a144daa2ffbdf98c80336dd940eaab990e2855b28abae3ad0f90"
+}

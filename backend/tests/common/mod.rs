@@ -204,3 +204,38 @@ pub fn all_keys(v: &Value, out: &mut Vec<String>) {
         _ => {}
     }
 }
+
+impl TestApp {
+    /// Serve the app on a random local port (with the Redis subscriber) for WebSocket tests.
+    pub async fn serve(&self) -> std::net::SocketAddr {
+        self.state
+            .realtime
+            .spawn_subscriber(self.state.cfg.redis_url.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let addr = listener.local_addr().expect("addr");
+        let router = self.router.clone();
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, router).await;
+        });
+        // Give the PSUBSCRIBE a moment to be registered.
+        tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+        addr
+    }
+
+    pub async fn offer(
+        &self,
+        worker: &Session,
+        request_id: &str,
+        price: i64,
+        eta: i64,
+    ) -> (StatusCode, Value) {
+        self.post(
+            &format!("/api/v1/worker/requests/{request_id}/offers"),
+            Some(&worker.token),
+            serde_json::json!({"price_pkr": price, "eta_minutes": eta, "note": "Can come now"}),
+        )
+        .await
+    }
+}

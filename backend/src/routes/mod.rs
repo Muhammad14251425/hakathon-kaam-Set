@@ -1,6 +1,6 @@
 use axum::{
     http::{header, HeaderName, HeaderValue, Method},
-    routing::{get, patch, post},
+    routing::{get, patch, post, put},
     Router,
 };
 use tower_http::{
@@ -20,6 +20,7 @@ pub mod trades;
 pub mod uploads;
 pub mod worker;
 pub mod worker_profile;
+pub mod ws;
 
 const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
@@ -45,7 +46,13 @@ pub fn router(state: AppState) -> Router {
         .route("/requests/{id}", get(requests::get_one))
         .route("/requests/{id}/cancel", post(requests::cancel))
         .route("/worker/feed", get(worker::feed))
-        .route("/worker/requests/{id}/skip", post(worker::skip));
+        .route("/worker/requests/{id}/skip", post(worker::skip))
+        .route("/worker/requests/{id}/offers", post(worker::create_offer))
+        .route(
+            "/worker/offers/{id}",
+            put(worker::update_offer).delete(worker::withdraw_offer),
+        )
+        .route("/ws", get(ws::ws));
 
     let cors = cors_layer(&state);
 

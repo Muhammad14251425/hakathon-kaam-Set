@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select id, search_radius_km, status as \"status: RequestStatus\"\n           from job_requests\n           where status = 'open' and search_radius_km < 5\n             and coalesce(radius_expanded_at, created_at) < now() - interval '2 minutes'\n           order by created_at\n           limit $1\n           for update skip locked",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "search_radius_km",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 2,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "cd3c267562da6e811fd63faeb4bbdccd872baf2a437e571c3064e0c9a0d0baf3"
+}

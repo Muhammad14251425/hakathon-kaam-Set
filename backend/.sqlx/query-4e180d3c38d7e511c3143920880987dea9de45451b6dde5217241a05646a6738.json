@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.id, r.customer_id, r.status as \"status: RequestStatus\"\n           from job_requests r\n           where r.status in ('open', 'receiving_offers')\n             and (r.created_at < now() - interval '30 minutes'\n                  or (r.created_at < now() - interval '10 minutes'\n                      and not exists (select 1 from offers o\n                                      where o.request_id = r.id and o.status = 'active')))\n           order by r.created_at\n           limit $1\n           for update of r skip locked",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "customer_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "status: RequestStatus",
+        "type_info": {
+          "Custom": {
+            "name": "request_status",
+            "kind": {
+              "Enum": [
+                "open",
+                "receiving_offers",
+                "accepted",
+                "in_progress",
+                "completed",
+                "rated",
+                "expired",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4e180d3c38d7e511c3143920880987dea9de45451b6dde5217241a05646a6738"
+}
