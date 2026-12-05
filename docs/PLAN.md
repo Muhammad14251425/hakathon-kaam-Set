@@ -34,7 +34,8 @@ the same commit.
 - **Phone normalisation**: `03XXXXXXXXX` → `+923XXXXXXXXX`; anything else → 422 `INVALID_PHONE`.
 - **Cancel by worker** after accept: `POST /worker/jobs/:id/cancel`; `cancelled_by` column (`customer|worker|system`) added to `job_requests`.
 - **Start code lockout**: columns `start_code_attempts smallint`, `start_code_locked_until timestamptz` on `job_requests`.
-- **Median AI price** for scoring = `(price_min + price_max)/2` of the request's `ai_estimate`, falling back to the mock estimate for the trade.
+- **Median AI price** for scoring = the midpoint of the `ai_intake` price tier (fixed range), else `(price_min + price_max)/2`
+  of the request's `ai_estimate`, falling back to the mock estimate for the trade.
 - **ETA "Tomorrow"** chip = 1440 minutes.
 - **Worker dots on the finding map**: `preview-count` returns online matching workers' locations rounded to 3 decimals (~100 m) — never exact.
 - **Distance** is always rounded to 0.1 km in every response.
@@ -135,6 +136,7 @@ type JobRequest = {          // customer view (owner only)
   description: string | null; voice_url: string | null; media_urls: string[];
   lat: number; lng: number; address_text: string; area_name: string;
   search_radius_km: 1|3|5; when_slot: WhenSlot; ai_estimate: Estimate | null;
+  ai_intake: AiIntake | null;      // docs/AI_INTAKE.md; null for manual requests
   offers: Offer[];                 // active+accepted offers, sorted by best_match_score desc
   accepted_offer: Offer | null;
   accepted_worker_phone: string | null;   // only once accepted
@@ -155,7 +157,7 @@ type FeedItem = {            // worker view BEFORE accept — never lat/lng/addr
   id: string; status: RequestStatus; trade_slug: string; trade_name: string;
   description: string | null; voice_url: string | null; media_urls: string[];
   area_name: string; distance_km: number; when_slot: WhenSlot;
-  ai_estimate: Estimate | null; created_at: string; my_offer: MyOffer | null;
+  ai_estimate: Estimate | null; ai_intake: AiIntake | null; created_at: string; my_offer: MyOffer | null;
 };
 
 type WorkerJob = {           // worker view AFTER accept (their own jobs only)
@@ -187,7 +189,7 @@ type WorkerJob = {           // worker view AFTER accept (their own jobs only)
 | POST `/uploads/presign` | `{kind:'voice'\|'image'\|'video', content_type}` | `{key, upload_url, expires_in}` |
 | POST `/estimates` | `{trade_hint?, text?, voice_key?, media_keys:[]}` | `Estimate` |
 | GET `/requests/preview-count` | `?trade_slug&lat&lng` | `{counts:{"1":n,"3":n,"5":n}, workers:[{lat,lng}]}` |
-| POST `/requests` | `{trade_slug, description?, voice_key?, media_keys:[], lat, lng, address_text, area_name, search_radius_km, when_slot, ai_estimate?}` | `JobRequest` (201) + `dispatched_count` field |
+| POST `/requests` | `{trade_slug, description?, voice_key?, media_keys:[], lat, lng, address_text, area_name, search_radius_km, when_slot, ai_estimate?, ai_intake?}` | `JobRequest` (201) + `dispatched_count` field |
 | GET `/requests/mine` | `?cursor&limit` | `Page<RequestSummary>` |
 | GET `/requests/:id` | | `JobRequest` |
 | POST `/requests/:id/cancel` | | `JobRequest` |
@@ -205,6 +207,7 @@ type WorkerJob = {           // worker view AFTER accept (their own jobs only)
 | POST `/worker/jobs/:id/complete` | | `WorkerJob` |
 | POST `/worker/jobs/:id/cancel` | | `WorkerJob` |
 | GET `/workers/:id` | | `WorkerPublic` |
+| POST `/ai/intake`, `/ai/price-tier`, `/ai/confirm` | see `docs/AI_INTAKE.md` | see `docs/AI_INTAKE.md` |
 | GET `/docs` | | Swagger UI (OpenAPI JSON at `/api-docs/openapi.json`, root, not under `/api/v1`) |
 | WS `/ws?token=<access>` | | events below |
 

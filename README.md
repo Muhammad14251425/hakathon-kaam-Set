@@ -53,6 +53,10 @@ For production set at least `JWT_SECRET`, `DEV_OTP=false`, `CORS_PERMISSIVE=fals
 OTP codes go out over WhatsApp with `OTP_SENDER=whatsapp` plus `EVOLUTION_URL`, `EVOLUTION_API_KEY` and
 `EVOLUTION_INSTANCE` (an Evolution API v2 instance); the default `OTP_SENDER=log` only logs them.
 
+The AI problem intake uses `AI_PROVIDER=mock` by default (offline, deterministic). For real analysis set
+`AI_PROVIDER=openai` and `OPENAI_API_KEY` (models: `OPENAI_MODEL=gpt-6.2-sol`, `OPENAI_TRANSCRIBE_MODEL=gpt-transcribe`).
+Categories and price tiers are JSON in `backend/config/` (see `docs/AI_INTAKE.md`).
+
 ### Binary commands
 
 `kaarigar serve` (default; applies migrations, then serves), `kaarigar migrate`, `kaarigar seed`.

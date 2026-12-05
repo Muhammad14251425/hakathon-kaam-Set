@@ -3,7 +3,9 @@ use axum::extract::State;
 use crate::{
     ai::{
         intake,
-        types::{IntakeBody, IntakeResponse, PriceTier, PriceTierBody},
+        types::{
+            ConfirmBody, ConfirmResponse, IntakeBody, IntakeResponse, PriceTier, PriceTierBody,
+        },
     },
     auth::AuthUser,
     error::{AppError, AppResult},
@@ -23,6 +25,18 @@ pub async fn intake(
     Json(body): Json<IntakeBody>,
 ) -> AppResult<axum::Json<IntakeResponse>> {
     Ok(axum::Json(intake::intake(&st, user.id, body).await?))
+}
+
+/// Confirm, edit, or dispute the level of the AI's problem statement.
+#[utoipa::path(post, path = "/api/v1/ai/confirm", tag = "ai", security(("bearer" = [])),
+    request_body = ConfirmBody,
+    responses((status = 200, body = ConfirmResponse), (status = 422, body = crate::error::ErrorBody)))]
+pub async fn confirm(
+    State(st): State<AppState>,
+    user: AuthUser,
+    Json(body): Json<ConfirmBody>,
+) -> AppResult<axum::Json<ConfirmResponse>> {
+    Ok(axum::Json(intake::confirm(&st, user.id, body).await?))
 }
 
 /// Deterministic price tier for a complexity level (1..4).

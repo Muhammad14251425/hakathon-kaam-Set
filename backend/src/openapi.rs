@@ -54,6 +54,7 @@ use crate::{error, models, routes, services};
         routes::ws::ws,
         routes::ai::intake,
         routes::ai::price_tier,
+        routes::ai::confirm,
     ),
     components(schemas(
         error::ErrorBody,

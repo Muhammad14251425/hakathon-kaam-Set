@@ -68,6 +68,7 @@ pub fn router(state: AppState) -> Router {
         .route("/workers/{id}", get(workers::public_profile))
         .route("/ai/intake", post(ai::intake))
         .route("/ai/price-tier", post(ai::price_tier))
+        .route("/ai/confirm", post(ai::confirm))
         .route("/ws", get(ws::ws));
 
     let cors = cors_layer(&state);

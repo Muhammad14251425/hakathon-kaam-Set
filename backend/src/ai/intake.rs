@@ -7,10 +7,14 @@ use uuid::Uuid;
 use super::{
     config::{AiConfig, Lang, UNSUPPORTED},
     llm::{
-        AudioClip, IntakeContext, ModelIntake, ModelStatus, PreparedImage, MAX_CLARIFICATION_ROUNDS,
+        AudioClip, IntakeContext, ModelIntake, ModelStatus, PreparedImage, ReassessContext,
+        MAX_CLARIFICATION_ROUNDS,
     },
     media, rules,
-    types::{Accepts, Confidence, IntakeBody, IntakeResponse, MediaType, Problem, TurnRole},
+    types::{
+        Accepts, AiIntake, Confidence, ConfirmBody, ConfirmResponse, CustomerAction, IntakeBody,
+        IntakeResponse, MediaType, Problem, SafetyFlag, TurnRole,
+    },
 };
 use crate::{
     error::{AppError, AppResult},
@@ -383,6 +387,97 @@ pub async fn intake(st: &AppState, user_id: Uuid, body: IntakeBody) -> AppResult
             Ok(ready(&cfg, p, transcript))
         }
     }
+}
+
+pub const FALLBACK_KEEP_LEVEL: &str = "We couldn't re-check the level right now, so it stays the same. It is only an estimate: technicians can still quote their own price in the app.";
+
+/// `POST /ai/confirm`
+pub async fn confirm(
+    st: &AppState,
+    user_id: Uuid,
+    body: ConfirmBody,
+) -> AppResult<ConfirmResponse> {
+    let cfg = st.ai.cfg.clone();
+    check_text(body.edited_text.as_deref())?;
+    check_text(body.customer_note.as_deref())?;
+    let problem = rules::normalize(body.problem, &cfg);
+    let tier = |p: &Problem| cfg.price_tier(p.complexity_level);
+    match body.customer_action {
+        CustomerAction::Agree => Ok(ConfirmResponse::Confirmed {
+            price_tier: tier(&problem),
+            final_problem: problem,
+        }),
+        action => {
+            let edited = body
+                .edited_text
+                .as_deref()
+                .map(str::trim)
+                .filter(|t| !t.is_empty());
+            if action == CustomerAction::Edit && edited.is_none() {
+                return Err(AppError::validation("edited_text is required for edit"));
+            }
+            rate_limit(st, user_id).await?;
+            let ctx = ReassessContext {
+                cfg: &cfg,
+                problem: &problem,
+                action,
+                edited_text: edited,
+                customer_note: body.customer_note.as_deref().map(str::trim),
+            };
+            let (p, explanation) = match st.ai.provider.reassess(&ctx).await {
+                Ok(r) => (rules::normalize(r.problem, &cfg), r.explanation),
+                Err(e) => {
+                    tracing::warn!(error = %e, provider = st.ai.provider.name(), "AI reassess failed; using fallback");
+                    let mut p = problem.clone();
+                    let explanation = match (action, edited) {
+                        (CustomerAction::Edit, Some(text)) => {
+                            p.problem_statement = rules::truncate(text, 1500);
+                            p.customer_facing_summary = rules::truncate(text, 1500);
+                            if rules::safety_hit(&cfg, text) {
+                                p.safety_flag = SafetyFlag::Warning;
+                            }
+                            None
+                        }
+                        _ => Some(FALLBACK_KEEP_LEVEL.to_string()),
+                    };
+                    (rules::normalize(p, &cfg), explanation)
+                }
+            };
+            let explanation = explanation
+                .map(|e| rules::truncate(&e, 600))
+                .filter(|e| !e.is_empty());
+            Ok(ConfirmResponse::ReadyForConfirmation {
+                price_tier: tier(&p),
+                problem: p,
+                explanation,
+            })
+        }
+    }
+}
+
+/// Validate a confirmed intake sent with `POST /requests`: re-apply the rules, require a
+/// supported category equal to the request's trade, and recompute the price tier.
+pub fn validate_for_request(
+    cfg: &AiConfig,
+    intake: AiIntake,
+    trade_slug: &str,
+) -> AppResult<AiIntake> {
+    let problem = rules::normalize(intake.problem, cfg);
+    if !is_supported(&problem) {
+        return Err(AppError::validation(
+            "this problem is outside the services we offer",
+        ));
+    }
+    if problem.category != trade_slug {
+        return Err(AppError::validation(
+            "trade_slug must equal ai_intake.problem.category",
+        ));
+    }
+    let price_tier = cfg.price_tier(problem.complexity_level);
+    Ok(AiIntake {
+        problem,
+        price_tier,
+    })
 }
 
 /// True for a problem that can be turned into a request.

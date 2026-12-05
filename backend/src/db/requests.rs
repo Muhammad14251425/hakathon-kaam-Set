@@ -8,8 +8,8 @@ use crate::{
     domain::{round_km, scoring},
     error::{AppError, AppResult},
     models::{
-        Estimate, FeedItem, JobRequest, MyOffer, Offer, OfferStatus, RatingView, RequestStatus,
-        WorkerJob, WorkerPublic, WorkerRatingView,
+        AiIntake, Estimate, FeedItem, JobRequest, MyOffer, Offer, OfferStatus, RatingView,
+        RequestStatus, WorkerJob, WorkerPublic, WorkerRatingView,
     },
     services::estimate::mock_for_trade,
     state::AppState,
@@ -24,24 +24,31 @@ pub fn parse_estimate(v: Option<serde_json::Value>) -> Option<Estimate> {
     v.and_then(|v| serde_json::from_value(v).ok())
 }
 
-/// Median AI price used for scoring: the request's estimate, or the mock for its trade.
-fn median_price(estimate: Option<&Estimate>, trade_slug: &str) -> i32 {
-    estimate
-        .map(Estimate::median_price)
+pub fn parse_ai_intake(v: Option<serde_json::Value>) -> Option<AiIntake> {
+    v.and_then(|v| serde_json::from_value(v).ok())
+}
+
+/// Median price used for scoring: the AI price tier's midpoint (fixed range), else the
+/// request's estimate, else the mock estimate for its trade.
+fn median_price(intake: Option<&AiIntake>, estimate: Option<&Estimate>, trade_slug: &str) -> i32 {
+    intake
+        .and_then(|i| i.price_tier.midpoint())
+        .or_else(|| estimate.map(Estimate::median_price))
         .unwrap_or_else(|| mock_for_trade(trade_slug).median_price())
 }
 
 /// Offers on a request as the customer sees them (active + accepted), best match first.
 pub async fn customer_offers(st: &AppState, request_id: Uuid) -> AppResult<Vec<Offer>> {
     let req = sqlx::query!(
-        "select r.ai_estimate, t.slug from job_requests r join trades t on t.id = r.trade_id where r.id = $1",
+        "select r.ai_estimate, r.ai_intake, t.slug from job_requests r join trades t on t.id = r.trade_id where r.id = $1",
         request_id
     )
     .fetch_optional(&st.db)
     .await?
     .ok_or_else(|| AppError::not_found("request"))?;
     let estimate = parse_estimate(req.ai_estimate);
-    let median = median_price(estimate.as_ref(), &req.slug);
+    let intake = parse_ai_intake(req.ai_intake);
+    let median = median_price(intake.as_ref(), estimate.as_ref(), &req.slug);
 
     let rows = sqlx::query!(
         r#"select o.id, o.request_id, o.price_pkr, o.eta_minutes, o.voice_key, o.note,
@@ -127,7 +134,7 @@ pub async fn customer_view(
                   r.description, r.voice_key, r.media_keys,
                   ST_Y(r.location::geometry) as "lat!", ST_X(r.location::geometry) as "lng!",
                   r.address_text, r.area_name, r.search_radius_km, r.when_slot, r.ai_estimate,
-                  r.accepted_offer_id, r.start_code, r.created_at, r.accepted_at, r.started_at,
+                  r.ai_intake, r.accepted_offer_id, r.start_code, r.created_at, r.accepted_at, r.started_at,
                   r.completed_at,
                   ra.is_positive as "rating_positive?", ra.tags as "rating_tags?", ra.comment as rating_comment
            from job_requests r
@@ -173,6 +180,7 @@ pub async fn customer_view(
         search_radius_km: r.search_radius_km,
         when_slot: r.when_slot,
         ai_estimate: parse_estimate(r.ai_estimate),
+        ai_intake: parse_ai_intake(r.ai_intake),
         offers,
         accepted_offer,
         accepted_worker_phone,
@@ -202,7 +210,7 @@ pub async fn feed_items(
     let rows = sqlx::query!(
         r#"select r.id, r.status as "status: RequestStatus", t.slug as trade_slug, t.name as trade_name,
                   r.description, r.voice_key, r.media_keys, r.area_name, r.when_slot, r.ai_estimate,
-                  r.created_at,
+                  r.ai_intake, r.created_at,
                   ST_Distance(r.location, coalesce(wp.last_location, wp.base_location)) as "distance_m!",
                   o.id as "offer_id?", o.price_pkr as "offer_price?", o.eta_minutes as "offer_eta?",
                   o.note as offer_note, o.voice_key as offer_voice_key,
@@ -256,6 +264,7 @@ pub async fn feed_items(
             distance_km: round_km(r.distance_m),
             when_slot: r.when_slot,
             ai_estimate: parse_estimate(r.ai_estimate),
+            ai_intake: parse_ai_intake(r.ai_intake),
             created_at: r.created_at,
             my_offer,
         });

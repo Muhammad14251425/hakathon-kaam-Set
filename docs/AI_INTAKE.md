@@ -78,6 +78,40 @@ requests). In AI requests, `trade_slug` = `problem.category` and `description` =
 backward compatibility but the app stops sending it for AI requests. Best-match scoring uses the tier midpoint as the "median price"
 when there's a fixed range; otherwise it uses the existing fallback.
 
+## Backend implementation notes
+- **Code**: `backend/src/ai/` (`llm.rs` holds every model call behind the `AiProvider` trait; `intake.rs` orchestrates;
+  `rules.rs` enforces the deterministic rules; `media.rs` handles files; `config.rs` loads `backend/config/`).
+- **OpenAI** (checked against developers.openai.com, Dec 2026): voice → `POST /v1/audio/transcriptions` with
+  `gpt-transcribe` (the recommended model; `whisper-1` and `gpt-4o-*-transcribe` shut down 2027-02-26). Analysis →
+  `POST /v1/responses` with `gpt-6.2-sol` (image input + Structured Outputs), `text.format` = strict `json_schema`,
+  images as `input_image` data URLs, `store: false`. 25 s timeout per call, one retry on network errors, 429, 5xx or
+  invalid output; then the fallback.
+- **Env**: `AI_PROVIDER=mock|openai` (default `mock`), `OPENAI_API_KEY` (required for `openai`; startup fails without it),
+  `OPENAI_MODEL=gpt-6.2-sol`, `OPENAI_TRANSCRIBE_MODEL=gpt-transcribe`, `OPENAI_BASE_URL=https://api.openai.com/v1`,
+  `AI_TIMEOUT_SECS=25`, `AI_CONFIG_DIR=config`.
+- **Rules enforced in code after the model** (so they hold even if the model slips): unknown category → `unsupported`;
+  unknown issue → `unknown`; safety warning, `confidence: low` or `unsupported` → level 4; a safety warning without a
+  note gets a default "switch off the power" note; after 3 rounds a question becomes `ready_for_confirmation` with low
+  confidence and the question in `open_questions`; at most 4 quick replies. The model never sees prices.
+- **Media**: bad type, oversize (> 10 MB), audio > 60 s (checked for m4a and wav), unreadable image, or a key that was
+  never uploaded → 400 `VALIDATION`. Photos under 200 px on the short side get `needs_clarification` asking for a better
+  photo. Earlier customer photos in `history` are sent again (newest 6 in total). Audio in `history` is **not**
+  re-transcribed: the app should put the transcript (returned in `transcript`) into that customer turn's `text`.
+- **Transcription**: fewer than 3 letters heard, or a transcription error → `needs_clarification` asking to re-record or type
+  (`accepts: ["voice","text"]`), never a guess.
+- **Level 1 price**: `pricing_config.json` stores "around PKR 1,000" as `price_min = price_max = 1000`.
+- **Category vs hint**: if the text clearly belongs to another of our trades (e.g. "Fix my car" with the AC hint), the
+  category becomes that trade (`mechanic`) rather than `unsupported`; only problems outside all trades are `unsupported`.
+- **`POST /requests` with `ai_intake`**: the problem is re-normalised, `trade_slug` must equal `problem.category`
+  (else 422), `unsupported` → 422, and `price_tier` is recomputed from the level (client values are ignored).
+  `description` defaults to `problem.title`.
+- **Mock provider** (`AI_PROVIDER=mock`): keyword rules from the category configs. First turn → the category's first
+  clarifying question (in the customer's language); next turn → ready. Safety words or unsupported → ready at once.
+  Photos-only → asks for a few words. Mock transcription: clips under 4 KB are "silent"; otherwise a fixed Roman Urdu AC
+  complaint (tests embed `TRANSCRIPT:<text>` in the file). `disagree_level` lowers one level only when the note says it's
+  simpler ("just the filter"), otherwise keeps it and says technicians can quote their own price.
+- **Rate limit**: 60 AI calls per user per hour (429 `RATE_LIMITED`).
+
 ---
 
 ## Original spec (as provided)

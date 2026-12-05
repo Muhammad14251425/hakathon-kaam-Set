@@ -96,6 +96,14 @@ Every other change → `409 INVALID_STATE`. Changes are made in a transaction wi
 **Best match**: `score = pct_positive − price / (median_ai_price / 23) − eta_minutes / 2`; unrated workers count as 80 %;
 `median_ai_price` = middle of the request's AI price range.
 
+## AI problem intake
+
+`POST /ai/intake` (chat turn: text, photo keys, voice key → a clarifying question or a problem + price tier),
+`POST /ai/price-tier {complexity_level}`, `POST /ai/confirm {problem, customer_action, edited_text, customer_note}`.
+Contract and behaviour: [`AI_INTAKE.md`](AI_INTAKE.md). Send the confirmed `{problem, price_tier}` as `ai_intake` in
+`POST /requests` with `trade_slug = problem.category`; it comes back on `JobRequest` and `FeedItem`.
+Bad or oversized files → 400 `VALIDATION`. 60 AI calls per user per hour.
+
 ## Realtime
 
 `GET /api/v1/ws?token=<access_token>` (WebSocket). Server → client: `{"type": "...", "data": {...}}`.

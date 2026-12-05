@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select r.ai_estimate, t.slug from job_requests r join trades t on t.id = r.trade_id where r.id = $1",
+  "query": "select r.ai_estimate, r.ai_intake, t.slug from job_requests r join trades t on t.id = r.trade_id where r.id = $1",
   "describe": {
     "columns": [
       {
@@ -10,6 +10,11 @@
       },
       {
         "ordinal": 1,
+        "name": "ai_intake",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 2,
         "name": "slug",
         "type_info": "Text"
       }
@@ -21,8 +26,9 @@
     },
     "nullable": [
       true,
+      true,
       false
     ]
   },
-  "hash": "544f7ac73ae49296eff47b2a2a03bba3603feb44a63ab64a364df245d3f73b53"
+  "hash": "8c971f6ef3a745a602d5541a3273fe03aeefd95eb7985a323423c86b43bed28d"
 }

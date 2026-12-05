@@ -264,3 +264,54 @@ async fn openai_transcribes_then_sends_images(pool: PgPool) {
         "resized to jpeg"
     );
 }
+
+#[sqlx::test(migrator = "kaarigar::MIGRATOR")]
+async fn reassess_failure_keeps_level_with_honest_explanation(pool: PgPool) {
+    let (base, mock) = mock_openai(StatusCode::INTERNAL_SERVER_ERROR, json!({})).await;
+    let app = common::app_with(pool, openai_cfg(&base)).await;
+    let c = app.customer().await;
+    let (status, r) = app
+        .post(
+            "/api/v1/ai/confirm",
+            Some(&c.token),
+            json!({"problem": model_problem(3, "none"), "customer_action": "disagree_level",
+                   "edited_text": null, "customer_note": "It's a small thing"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{r}");
+    assert_eq!(calls(&mock).len(), 2, "one retry");
+    assert_eq!(r["status"], "ready_for_confirmation");
+    assert_eq!(r["problem"]["complexity_level"], 3);
+    assert!(r["explanation"]
+        .as_str()
+        .expect("e")
+        .contains("technicians can still quote"));
+}
+
+#[sqlx::test(migrator = "kaarigar::MIGRATOR")]
+async fn reassess_uses_strict_schema(pool: PgPool) {
+    let reply = json!({"problem": model_problem(2, "none"), "explanation": "Kept at level 2 because a gas leak check is still needed."});
+    let (base, mock) = mock_openai(StatusCode::OK, reply).await;
+    let app = common::app_with(pool, openai_cfg(&base)).await;
+    let c = app.customer().await;
+    let (_, r) = app
+        .post(
+            "/api/v1/ai/confirm",
+            Some(&c.token),
+            json!({"problem": model_problem(2, "none"), "customer_action": "disagree_level",
+                   "edited_text": null, "customer_note": "should be cheaper"}),
+        )
+        .await;
+    assert_eq!(
+        r["explanation"],
+        "Kept at level 2 because a gas leak check is still needed."
+    );
+    let calls = calls(&mock);
+    let body = &calls[0].1;
+    assert_eq!(body["text"]["format"]["name"], "reassess_reply");
+    assert_eq!(body["text"]["format"]["strict"], true);
+    assert!(body["input"][0]["content"][0]["text"]
+        .as_str()
+        .expect("t")
+        .contains("Do NOT simply change the level"));
+}

@@ -14,7 +14,7 @@ use crate::{
     },
     error::{AppError, AppResult},
     extract::{Json, Path, Query},
-    models::{Estimate, JobRequest, Page, RequestSummary},
+    models::{AiIntake, Estimate, JobRequest, Page, RequestSummary},
     services::{
         events,
         storage::{key_belongs_to, UploadKind},
@@ -59,6 +59,9 @@ pub struct CreateRequestBody {
     /// now | this_evening | tomorrow
     pub when_slot: String,
     pub ai_estimate: Option<Estimate>,
+    /// Confirmed AI intake (from `/ai/confirm`). `trade_slug` must equal `problem.category`;
+    /// the price tier is recomputed server-side.
+    pub ai_intake: Option<AiIntake>,
 }
 
 /// How many online workers would get the request at 1, 3 and 5 km.
@@ -100,7 +103,17 @@ pub async fn create(
             "when_slot must be now, this_evening or tomorrow",
         ));
     }
-    let description = clean(b.description);
+    let ai_intake = match b.ai_intake {
+        Some(i) => Some(crate::ai::intake::validate_for_request(
+            &st.ai.cfg,
+            i,
+            &b.trade_slug,
+        )?),
+        None => None,
+    };
+    // AI requests use the problem title as the description.
+    let description =
+        clean(b.description).or_else(|| ai_intake.as_ref().map(|i| i.problem.title.clone()));
     if description.as_ref().is_some_and(|d| d.len() > 2000) {
         return Err(AppError::validation("description is too long"));
     }
@@ -139,6 +152,11 @@ pub async fn create(
         None => None,
     };
 
+    let ai_intake_json = match &ai_intake {
+        Some(i) => Some(serde_json::to_value(i).map_err(|e| AppError::Internal(e.into()))?),
+        None => None,
+    };
+
     let mut tx = st.db.begin().await?;
     let trade_id = sqlx::query_scalar!("select id from trades where slug = $1", b.trade_slug)
         .fetch_optional(&mut *tx)
@@ -148,9 +166,9 @@ pub async fn create(
     sqlx::query!(
         "insert into job_requests
            (id, customer_id, trade_id, description, voice_key, media_keys, location,
-            address_text, area_name, search_radius_km, when_slot, ai_estimate)
+            address_text, area_name, search_radius_km, when_slot, ai_estimate, ai_intake)
          values ($1, $2, $3, $4, $5, $6, ST_SetSRID(ST_MakePoint($7, $8), 4326)::geography,
-                 $9, $10, $11, $12, $13)",
+                 $9, $10, $11, $12, $13, $14)",
         id,
         user.id,
         trade_id,
@@ -163,7 +181,8 @@ pub async fn create(
         area,
         b.search_radius_km,
         b.when_slot,
-        ai_estimate
+        ai_estimate,
+        ai_intake_json
     )
     .execute(&mut *tx)
     .await?;

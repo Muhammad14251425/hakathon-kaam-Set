@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select r.id, r.status as \"status: RequestStatus\", t.slug as trade_slug, t.name as trade_name,\n                  r.description, r.voice_key, r.media_keys,\n                  ST_Y(r.location::geometry) as \"lat!\", ST_X(r.location::geometry) as \"lng!\",\n                  r.address_text, r.area_name, r.search_radius_km, r.when_slot, r.ai_estimate,\n                  r.accepted_offer_id, r.start_code, r.created_at, r.accepted_at, r.started_at,\n                  r.completed_at,\n                  ra.is_positive as \"rating_positive?\", ra.tags as \"rating_tags?\", ra.comment as rating_comment\n           from job_requests r\n           join trades t on t.id = r.trade_id\n           left join ratings ra on ra.request_id = r.id\n           where r.id = $1 and r.customer_id = $2",
+  "query": "select r.id, r.status as \"status: RequestStatus\", t.slug as trade_slug, t.name as trade_name,\n                  r.description, r.voice_key, r.media_keys,\n                  ST_Y(r.location::geometry) as \"lat!\", ST_X(r.location::geometry) as \"lng!\",\n                  r.address_text, r.area_name, r.search_radius_km, r.when_slot, r.ai_estimate,\n                  r.ai_intake, r.accepted_offer_id, r.start_code, r.created_at, r.accepted_at, r.started_at,\n                  r.completed_at,\n                  ra.is_positive as \"rating_positive?\", ra.tags as \"rating_tags?\", ra.comment as rating_comment\n           from job_requests r\n           join trades t on t.id = r.trade_id\n           left join ratings ra on ra.request_id = r.id\n           where r.id = $1 and r.customer_id = $2",
   "describe": {
     "columns": [
       {
@@ -91,46 +91,51 @@
       },
       {
         "ordinal": 14,
+        "name": "ai_intake",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 15,
         "name": "accepted_offer_id",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "start_code",
         "type_info": "Bpchar"
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "accepted_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "started_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 19,
+        "ordinal": 20,
         "name": "completed_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 20,
+        "ordinal": 21,
         "name": "rating_positive?",
         "type_info": "Bool"
       },
       {
-        "ordinal": 21,
+        "ordinal": 22,
         "name": "rating_tags?",
         "type_info": "TextArray"
       },
       {
-        "ordinal": 22,
+        "ordinal": 23,
         "name": "rating_comment",
         "type_info": "Text"
       }
@@ -158,6 +163,7 @@
       true,
       true,
       true,
+      true,
       false,
       true,
       true,
@@ -167,5 +173,5 @@
       true
     ]
   },
-  "hash": "1aaa632be834c247f4709d89eedac7497e742e432dc3467db8d8d54df9d78683"
+  "hash": "c9f5962d225dcb82ce093e86f04751330d6c876204d692c1d82121b5b76255ac"
 }

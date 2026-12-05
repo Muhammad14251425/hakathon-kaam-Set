@@ -61,6 +61,7 @@ pub struct Page<T: ToSchema> {
     pub next_cursor: Option<String>,
 }
 
+pub use crate::ai::types::AiIntake;
 pub use crate::domain::status::{OfferStatus, RequestStatus};
 pub use crate::services::estimate::Estimate;
 
@@ -115,6 +116,8 @@ pub struct JobRequest {
     pub search_radius_km: i16,
     pub when_slot: WhenSlot,
     pub ai_estimate: Option<Estimate>,
+    /// Confirmed AI intake; null for manual requests.
+    pub ai_intake: Option<AiIntake>,
     /// Active and accepted offers, sorted by best_match_score desc.
     pub offers: Vec<Offer>,
     pub accepted_offer: Option<Offer>,
@@ -170,6 +173,8 @@ pub struct FeedItem {
     pub distance_km: f64,
     pub when_slot: WhenSlot,
     pub ai_estimate: Option<Estimate>,
+    /// Confirmed AI intake; null for manual requests.
+    pub ai_intake: Option<AiIntake>,
     pub created_at: DateTime<Utc>,
     pub my_offer: Option<MyOffer>,
 }
