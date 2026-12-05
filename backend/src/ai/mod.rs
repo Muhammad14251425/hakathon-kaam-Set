@@ -7,6 +7,7 @@ use std::{path::Path, sync::Arc, time::Duration};
 pub mod config;
 pub mod intake;
 pub mod llm;
+pub mod media;
 pub mod rules;
 pub mod types;
 

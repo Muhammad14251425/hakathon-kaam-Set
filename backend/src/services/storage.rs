@@ -168,6 +168,53 @@ impl Storage {
         Ok(out)
     }
 
+    /// Read an uploaded object (internal endpoint), refusing anything over `max_bytes`.
+    pub async fn get_bytes(&self, key: &str, max_bytes: u64) -> Result<Vec<u8>, AppError> {
+        let too_big = || {
+            AppError::BadRequest(format!(
+                "file is larger than {} MB",
+                max_bytes / (1024 * 1024)
+            ))
+        };
+        let head = self
+            .internal
+            .head_object()
+            .bucket(&self.bucket)
+            .key(key)
+            .send()
+            .await
+            .map_err(|e| {
+                let se = e.into_service_error();
+                if se.is_not_found() {
+                    AppError::BadRequest("upload not found; upload the file first".into())
+                } else {
+                    AppError::Internal(se.into())
+                }
+            })?;
+        if u64::try_from(head.content_length().unwrap_or(0)).unwrap_or(0) > max_bytes {
+            return Err(too_big());
+        }
+        let obj = self
+            .internal
+            .get_object()
+            .bucket(&self.bucket)
+            .key(key)
+            .send()
+            .await
+            .map_err(|e| AppError::Internal(e.into_service_error().into()))?;
+        let data = obj
+            .body
+            .collect()
+            .await
+            .map_err(|e| AppError::Internal(e.into()))?
+            .into_bytes()
+            .to_vec();
+        if data.len() as u64 > max_bytes {
+            return Err(too_big());
+        }
+        Ok(data)
+    }
+
     /// Create the bucket if it is missing (best effort; compose also creates it).
     pub async fn ensure_bucket(&self) {
         if self

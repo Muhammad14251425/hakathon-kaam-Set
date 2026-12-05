@@ -242,3 +242,52 @@ impl TestApp {
         .await
     }
 }
+
+impl TestApp {
+    /// Presign and PUT a file into MinIO; returns the storage key.
+    pub async fn upload(
+        &self,
+        s: &Session,
+        kind: &str,
+        content_type: &str,
+        bytes: Vec<u8>,
+    ) -> String {
+        let (status, p) = self
+            .post(
+                "/api/v1/uploads/presign",
+                Some(&s.token),
+                serde_json::json!({"kind": kind, "content_type": content_type}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{p}");
+        let url = p["upload_url"].as_str().expect("url");
+        let res = reqwest::Client::new()
+            .put(url)
+            .header("content-type", content_type)
+            .body(bytes)
+            .send()
+            .await
+            .expect("put");
+        assert!(res.status().is_success(), "upload failed: {}", res.status());
+        p["key"].as_str().expect("key").to_string()
+    }
+}
+
+/// A PNG of the given size.
+pub fn png(w: u32, h: u32) -> Vec<u8> {
+    let img = image::ImageBuffer::from_fn(w, h, |x, y| {
+        image::Rgb([(x % 255) as u8, (y % 255) as u8, 90])
+    });
+    let mut out = std::io::Cursor::new(Vec::new());
+    img.write_to(&mut out, image::ImageFormat::Png)
+        .expect("png");
+    out.into_inner()
+}
+
+/// Fake m4a whose mock transcription is `text`.
+pub fn voice_saying(text: &str) -> Vec<u8> {
+    let mut v = format!("TRANSCRIPT:{text}").into_bytes();
+    v.push(0);
+    v.resize(8192, 0);
+    v
+}

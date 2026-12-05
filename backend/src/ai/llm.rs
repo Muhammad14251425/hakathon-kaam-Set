@@ -168,8 +168,13 @@ fn lang_text(lang: Lang, en: &str, roman_ur: &str, ur: &str) -> String {
 fn mock_problem(ctx: &IntakeContext<'_>, lang: Lang) -> Problem {
     let cfg = ctx.cfg;
     let text = ctx.customer_text();
-    let category = rules::detect_category(cfg, &text)
-        .or_else(|| ctx.category_hint.and_then(|h| cfg.category(h)));
+    // Keep the customer's chosen category when the text fits one of its issues; otherwise
+    // the best keyword match, then the hint.
+    let hinted = ctx.category_hint.and_then(|h| cfg.category(h));
+    let category = hinted
+        .filter(|c| rules::detect_issue(c, &text).is_some())
+        .or_else(|| rules::detect_category(cfg, &text))
+        .or(hinted);
     let safety = rules::safety_hit(cfg, &text);
     let excerpt = rules::truncate(&text.replace('\n', " "), 300);
     let media_notes = (!ctx.images.is_empty()).then(|| {
@@ -286,6 +291,19 @@ impl AiProvider for MockProvider {
     async fn intake(&self, ctx: &IntakeContext<'_>) -> Result<ModelIntake, AiError> {
         let lang = rules::detect_lang(&ctx.latest_text());
         let problem = mock_problem(ctx, lang);
+        if ctx.customer_text().is_empty() && ctx.rounds_used < MAX_CLARIFICATION_ROUNDS {
+            // Photos only: the mock can't see them, so ask for a few words.
+            return Ok(ModelIntake {
+                status: ModelStatus::NeedsClarification,
+                question: Some(
+                    "Thanks for the photo. What is the problem? Tell us in a few words.".into(),
+                ),
+                quick_replies: vec![],
+                accepts: vec![Accepts::Text, Accepts::Voice],
+                suggest_image: false,
+                problem,
+            });
+        }
         let ask = ctx.rounds_used == 0
             && problem.category != UNSUPPORTED
             && problem.safety_flag == SafetyFlag::None;

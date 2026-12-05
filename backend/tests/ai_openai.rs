@@ -32,6 +32,22 @@ async fn mock_openai(status: StatusCode, reply: Value) -> (String, Mock) {
     };
     let app = Router::new()
         .route(
+            "/v1/audio/transcriptions",
+            post(
+                |State(m): State<Mock>, headers: HeaderMap, body: axum::body::Bytes| async move {
+                    let auth = headers
+                        .get("authorization")
+                        .and_then(|v| v.to_str().ok())
+                        .map(str::to_string);
+                    let raw = String::from_utf8_lossy(&body).to_string();
+                    if let Ok(mut c) = m.calls.lock() {
+                        c.push((auth, json!({"multipart": raw})));
+                    }
+                    Json(json!({"text": "AC thanda nahi kar raha", "languages": [{"code": "ur"}]}))
+                },
+            ),
+        )
+        .route(
             "/v1/responses",
             post(
                 |State(m): State<Mock>, headers: HeaderMap, Json(body): Json<Value>| async move {
@@ -196,4 +212,55 @@ fn openai_without_key_fails_at_startup() {
         .err()
         .expect("must fail");
     assert!(err.to_string().contains("OPENAI_API_KEY"));
+}
+
+#[sqlx::test(migrator = "kaarigar::MIGRATOR")]
+async fn openai_transcribes_then_sends_images(pool: PgPool) {
+    let reply = json!({
+        "status": "needs_clarification", "question": "Kya bahar wale unit ka pankha chalta hai?",
+        "quick_replies": ["Haan", "Nahi"], "accepts": ["text", "voice"],
+        "suggest_image": true, "problem": model_problem(2, "none")
+    });
+    let (base, mock) = mock_openai(StatusCode::OK, reply).await;
+    let app = common::app_with(pool, openai_cfg(&base)).await;
+    let c = app.customer().await;
+    let voice = app.upload(&c, "voice", "audio/m4a", vec![7u8; 6000]).await;
+    let photo = app
+        .upload(&c, "image", "image/png", common::png(1600, 1200))
+        .await;
+    let (status, r) = app
+        .post(
+            "/api/v1/ai/intake",
+            Some(&c.token),
+            json!({"category_hint": "ac", "history": [],
+                   "new_turn": {"text": null, "image_keys": [photo], "voice_key": voice},
+                   "clarification_rounds_used": 0}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{r}");
+    assert_eq!(r["transcript"], "AC thanda nahi kar raha");
+    assert_eq!(r["status"], "needs_clarification");
+    assert_eq!(r["question"], "Kya bahar wale unit ka pankha chalta hai?");
+
+    let calls = calls(&mock);
+    assert_eq!(calls.len(), 2, "transcription, then analysis");
+    let multipart = calls[0].1["multipart"].as_str().expect("multipart");
+    assert!(multipart.contains("name=\"model\""), "{multipart}");
+    assert!(multipart.contains("gpt-transcribe"));
+    assert!(multipart.contains("filename=\"voice.m4a\""));
+    assert_eq!(calls[0].0.as_deref(), Some("Bearer sk-test-key"));
+    let content = calls[1].1["input"][0]["content"]
+        .as_array()
+        .expect("content");
+    let text = content[0]["text"].as_str().expect("text");
+    assert!(text.contains("voice transcript: AC thanda nahi kar raha"));
+    let img = content
+        .iter()
+        .find(|p| p["type"] == "input_image")
+        .expect("image part");
+    let url = img["image_url"].as_str().expect("url");
+    assert!(
+        url.starts_with("data:image/jpeg;base64,"),
+        "resized to jpeg"
+    );
 }

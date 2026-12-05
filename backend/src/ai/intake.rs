@@ -5,9 +5,11 @@ use redis::AsyncCommands;
 use uuid::Uuid;
 
 use super::{
-    config::{AiConfig, UNSUPPORTED},
-    llm::{IntakeContext, ModelIntake, ModelStatus, PreparedImage, MAX_CLARIFICATION_ROUNDS},
-    rules,
+    config::{AiConfig, Lang, UNSUPPORTED},
+    llm::{
+        AudioClip, IntakeContext, ModelIntake, ModelStatus, PreparedImage, MAX_CLARIFICATION_ROUNDS,
+    },
+    media, rules,
     types::{Accepts, Confidence, IntakeBody, IntakeResponse, MediaType, Problem, TurnRole},
 };
 use crate::{
@@ -19,6 +21,8 @@ use crate::{
 pub const MAX_HISTORY_TURNS: usize = 30;
 pub const MAX_TEXT_CHARS: usize = 2000;
 pub const MAX_NEW_IMAGES: usize = 4;
+/// Most images sent to the model per call (newest kept).
+pub const MAX_MODEL_IMAGES: usize = 6;
 /// AI calls per user per hour.
 pub const AI_CALLS_PER_HOUR: i64 = 60;
 
@@ -168,18 +172,187 @@ pub fn finish(
     }
 }
 
+fn say(lang: Lang, en: &str, roman_ur: &str, ur: &str) -> String {
+    match lang {
+        Lang::En => en,
+        Lang::RomanUr => roman_ur,
+        Lang::Ur => ur,
+    }
+    .to_string()
+}
+
+fn ask(
+    question: String,
+    transcript: Option<String>,
+    accepts: Vec<Accepts>,
+    suggest_image: bool,
+) -> IntakeResponse {
+    IntakeResponse::NeedsClarification {
+        transcript,
+        question,
+        quick_replies: vec![],
+        accepts,
+        suggest_image,
+    }
+}
+
+/// Language of what the customer has written so far (English when there is no text).
+fn body_lang(body: &IntakeBody) -> Lang {
+    let mut text: String = body
+        .history
+        .iter()
+        .filter(|t| t.role == TurnRole::Customer)
+        .filter_map(|t| t.text.clone())
+        .collect::<Vec<_>>()
+        .join(" ");
+    if let Some(t) = &body.new_turn.text {
+        text.push(' ');
+        text.push_str(t);
+    }
+    rules::detect_lang(&text)
+}
+
+/// Load images for the model: earlier customer photos (best effort) plus the new ones.
+/// Returns (earlier, new).
+async fn load_images(
+    st: &AppState,
+    body: &IntakeBody,
+) -> AppResult<(Vec<PreparedImage>, Vec<PreparedImage>)> {
+    for k in &body.new_turn.image_keys {
+        media::check_image_key(k)?;
+    }
+    let mut new = Vec::new();
+    for k in &body.new_turn.image_keys {
+        let bytes = st.storage.get_bytes(k, media::MAX_MEDIA_BYTES).await?;
+        new.push(media::prepare_image(&bytes)?);
+    }
+    let history_keys: Vec<&str> = body
+        .history
+        .iter()
+        .filter(|t| t.role == TurnRole::Customer)
+        .flat_map(|t| t.media.iter())
+        .filter(|m| m.kind == MediaType::Image)
+        .map(|m| m.key.as_str())
+        .collect();
+    let room = MAX_MODEL_IMAGES.saturating_sub(new.len());
+    let skip = history_keys.len().saturating_sub(room);
+    let mut old = Vec::new();
+    for k in history_keys.into_iter().skip(skip) {
+        if media::check_image_key(k).is_err() {
+            continue;
+        }
+        if let Ok(bytes) = st.storage.get_bytes(k, media::MAX_MEDIA_BYTES).await {
+            if let Ok(img) = media::prepare_image(&bytes) {
+                old.push(img);
+            }
+        }
+    }
+    Ok((old, new))
+}
+
+/// What the voice note said: `Ok(transcript)`, or a response asking to re-record / type.
+async fn transcribe(
+    st: &AppState,
+    key: &str,
+    lang: Lang,
+) -> AppResult<Result<String, IntakeResponse>> {
+    let (filename, mime) = media::audio_meta(key)?;
+    let bytes = st.storage.get_bytes(key, media::MAX_MEDIA_BYTES).await?;
+    media::check_audio(&bytes, key)?;
+    let clip = AudioClip {
+        bytes,
+        filename,
+        mime: mime.to_string(),
+    };
+    let accepts = vec![Accepts::Voice, Accepts::Text];
+    match st.ai.provider.transcribe(&clip).await {
+        Ok(t) => {
+            let t = t.trim().to_string();
+            if t.chars().filter(|c| c.is_alphabetic()).count() < 3 {
+                return Ok(Err(ask(
+                    say(
+                        lang,
+                        "We couldn't hear that clearly. Please record again in a quiet place, or type the problem.",
+                        "Hum theek se sun nahi sake. Baraye meherbani khamosh jagah par dobara record karein, ya masla likh dein.",
+                        "ہم ٹھیک سے سن نہیں سکے۔ براہ مہربانی خاموش جگہ پر دوبارہ ریکارڈ کریں، یا مسئلہ لکھ دیں۔",
+                    ),
+                    Some(t),
+                    accepts,
+                    false,
+                )));
+            }
+            Ok(Ok(t))
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, provider = st.ai.provider.name(), "transcription failed");
+            Ok(Err(ask(
+                say(
+                    lang,
+                    "We couldn't process your voice note. Please record it again or type the problem.",
+                    "Aap ka voice note process nahi ho saka. Dobara record karein ya masla likh dein.",
+                    "آپ کا وائس نوٹ پراسیس نہیں ہو سکا۔ دوبارہ ریکارڈ کریں یا مسئلہ لکھ دیں۔",
+                ),
+                None,
+                accepts,
+                false,
+            )))
+        }
+    }
+}
+
 /// `POST /ai/intake`
 pub async fn intake(st: &AppState, user_id: Uuid, body: IntakeBody) -> AppResult<IntakeResponse> {
     let cfg = st.ai.cfg.clone();
     validate(&cfg, user_id, &body)?;
-    if !body.new_turn.image_keys.is_empty() || body.new_turn.voice_key.is_some() {
-        return Err(AppError::BadRequest(
-            "photos and voice notes are not supported yet".into(),
-        ));
+    if let Some(k) = &body.new_turn.voice_key {
+        media::audio_meta(k)?;
+    }
+    for k in &body.new_turn.image_keys {
+        media::check_image_key(k)?;
     }
     rate_limit(st, user_id).await?;
     let rounds = body.clarification_rounds_used.min(10);
-    let images: Vec<PreparedImage> = Vec::new();
+    let lang = body_lang(&body);
+
+    // (a) Voice first: never guess when it can't be understood.
+    let transcript = match &body.new_turn.voice_key {
+        Some(k) => match transcribe(st, k, lang).await? {
+            Ok(t) => Some(t),
+            Err(response) => return Ok(response),
+        },
+        None => None,
+    };
+    let lang = match &transcript {
+        Some(t) => rules::detect_lang(&format!(
+            "{} {t}",
+            body.new_turn.text.as_deref().unwrap_or("")
+        )),
+        None => lang,
+    };
+
+    // Photos too small to show anything: ask for a better one.
+    let (old_images, new_images) = load_images(st, &body).await?;
+    if new_images
+        .iter()
+        .any(|i| i.width.min(i.height) < media::MIN_IMAGE_SIDE)
+    {
+        return Ok(ask(
+            say(
+                lang,
+                "This photo is too small to see the problem. Please take a closer, well-lit photo.",
+                "Yeh photo bohat chhoti hai, masla nazar nahi aa raha. Qareeb se, roshni mein photo lein.",
+                "یہ تصویر بہت چھوٹی ہے، مسئلہ نظر نہیں آ رہا۔ قریب سے، روشنی میں تصویر لیں۔",
+            ),
+            transcript,
+            vec![Accepts::Image, Accepts::Text],
+            true,
+        ));
+    }
+    let new_count = new_images.len();
+    let mut images = old_images;
+    images.extend(new_images);
+
+    // (b, c) Analyse text, transcript and photos together.
     let ctx = IntakeContext {
         cfg: &cfg,
         category_hint: body.category_hint.as_deref(),
@@ -190,17 +363,24 @@ pub async fn intake(st: &AppState, user_id: Uuid, body: IntakeBody) -> AppResult
             .as_deref()
             .map(str::trim)
             .filter(|t| !t.is_empty()),
-        transcript: None,
+        transcript: transcript.as_deref(),
         images: &images,
-        new_images: 0,
+        new_images: new_count,
         rounds_used: rounds,
     };
+    tracing::info!(
+        provider = st.ai.provider.name(),
+        rounds,
+        images = images.len(),
+        has_voice = transcript.is_some(),
+        "AI intake"
+    );
     match st.ai.provider.intake(&ctx).await {
-        Ok(reply) => Ok(finish(&cfg, reply, None, rounds)),
+        Ok(reply) => Ok(finish(&cfg, reply, transcript, rounds)),
         Err(e) => {
             tracing::warn!(error = %e, provider = st.ai.provider.name(), "AI intake failed; using fallback");
             let p = rules::fallback_problem(&cfg, ctx.category_hint, &ctx.customer_text());
-            Ok(ready(&cfg, p, None))
+            Ok(ready(&cfg, p, transcript))
         }
     }
 }
