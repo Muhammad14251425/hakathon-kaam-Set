@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "Kaarigar",
+    "slug": "kaarigar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "pk.kaarigar.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F25C05",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "pk.kaarigar.app",
+      "permissions": [
+        "RECORD_AUDIO",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F25C05",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Kaarigar records voice notes so you can describe the problem."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Kaarigar uses your location to find workers near you."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Add photos or videos of the problem.",
+          "cameraPermission": "Take a photo or video of the problem."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#F25C05"
+        }
+      ],
+      "expo-asset"
+    ],
+    "scheme": "kaarigar",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

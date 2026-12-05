@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Surface colours switch with the system colour scheme. Values are "R G B" so opacity modifiers work. */
+:root {
+  --bg: 255 255 255;
+  --soft: 245 242 238;
+  --ink: 20 20 20;
+  --muted: 107 102 96;
+  --line: 231 226 220;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 20 20 20;
+    --soft: 31 31 31;
+    --ink: 243 241 238;
+    --muted: 162 157 151;
+    --line: 46 46 46;
+  }
+}
