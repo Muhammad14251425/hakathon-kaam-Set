@@ -10,6 +10,10 @@ import { useAuth } from '@/store/auth';
 import { api } from './client';
 import type {
   AuthResponse,
+  ConfirmInput,
+  ConfirmResponse,
+  IntakeInput,
+  IntakeResponse,
   CreateRequestInput,
   CreatedRequest,
   Estimate,
@@ -371,4 +375,20 @@ export function useWorkerCancelJob() {
   return useWorkerJobMutation((id: string) =>
     api<WorkerJob>(`/worker/jobs/${id}/cancel`, { method: 'POST' }),
   );
+}
+
+// ---------- AI problem intake ----------
+
+export function useAiIntake() {
+  return useMutation({
+    mutationFn: (input: IntakeInput) =>
+      api<IntakeResponse>('/ai/intake', { method: 'POST', body: input }),
+  });
+}
+
+export function useAiConfirm() {
+  return useMutation({
+    mutationFn: (input: ConfirmInput) =>
+      api<ConfirmResponse>('/ai/confirm', { method: 'POST', body: input }),
+  });
 }

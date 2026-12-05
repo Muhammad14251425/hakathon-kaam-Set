@@ -16,6 +16,7 @@ import {
 } from '@/api/types';
 import { guessContentType, uploadFile } from '@/api/upload';
 import { EstimateCard } from '@/components/EstimateCard';
+import { IntakeSummary } from '@/components/IntakeSummary';
 import { OfflineBanner, PermissionDenied } from '@/components/states';
 import { TradeBadge, tradeIcons } from '@/components/trade';
 import {
@@ -31,6 +32,7 @@ import {
 } from '@/components/ui';
 import { VoiceRecorder } from '@/components/voice';
 import { useCurrentLocation } from '@/lib/location';
+import { useIntakeDraft } from '@/store/intake';
 import { useColors } from '@/theme/tokens';
 
 type Media = { uri: string; kind: MediaKind; key?: string; failed?: boolean };
@@ -45,11 +47,14 @@ export default function NewRequest() {
   const params = useLocalSearchParams<{
     trade?: TradeSlug;
     record?: string;
-    mode?: 'ai' | 'manual';
+    mode?: 'ai' | 'manual' | 'intake';
   }>();
+  // Intake mode: the AI chat already understood and confirmed the problem; only "where and when" is left.
+  const draft = useIntakeDraft();
+  const intakeMode = params.mode === 'intake' && !!draft.intake;
   // AI mode (the big "Tap and say" button): voice-first with an AI estimate and detected trade.
   // Manual mode (a trade tile): the customer already chose the worker type; no AI at all.
-  const aiMode = params.mode !== 'manual';
+  const aiMode = params.mode !== 'manual' && params.mode !== 'intake';
 
   const [voiceUri, setVoiceUri] = useState<string | null>(null);
   // The upload result is tied to the uri it was made for, so a redo never reuses a stale key.
@@ -57,7 +62,13 @@ export default function NewRequest() {
   const [media, setMedia] = useState<Media[]>([]);
   const [showText, setShowText] = useState(!aiMode);
   const [text, setText] = useState('');
-  const [chosenTrade, setChosenTrade] = useState<TradeSlug | null>(params.trade ?? null);
+  const intakeTrade =
+    intakeMode && draft.intake && draft.intake.problem.category !== 'unsupported'
+      ? draft.intake.problem.category
+      : null;
+  const [chosenTrade, setChosenTrade] = useState<TradeSlug | null>(
+    intakeTrade ?? params.trade ?? null,
+  );
   const [pickingTrade, setPickingTrade] = useState(false);
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [radius, setRadius] = useState<RadiusKm>(3);
@@ -98,7 +109,7 @@ export default function NewRequest() {
   }
 
   const mediaKeys = useMemo(() => media.flatMap((m) => (m.key ? [m.key] : [])), [media]);
-  const hasInput = !!voiceKey || text.trim().length > 2 || mediaKeys.length > 0;
+  const hasInput = intakeMode || !!voiceKey || text.trim().length > 2 || mediaKeys.length > 0;
 
   // Re-estimate when the inputs settle.
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -171,9 +182,12 @@ export default function NewRequest() {
     try {
       const req = await create.mutateAsync({
         trade_slug: trade,
-        description: text.trim() || (aiMode ? estimate?.issue : undefined) || undefined,
-        voice_key: voiceKey ?? undefined,
-        media_keys: mediaKeys,
+        description: intakeMode
+          ? draft.intake?.problem.title
+          : text.trim() || (aiMode ? estimate?.issue : undefined) || undefined,
+        voice_key: (intakeMode ? draft.voiceKey : voiceKey) ?? undefined,
+        media_keys: intakeMode ? draft.imageKeys : mediaKeys,
+        ai_intake: intakeMode ? (draft.intake ?? undefined) : undefined,
         lat: loc.coords.lat,
         lng: loc.coords.lng,
         address_text: address.trim(),
@@ -182,7 +196,13 @@ export default function NewRequest() {
         when_slot: when,
         ai_estimate: aiMode && estimate && estimate.trade_slug === trade ? estimate : undefined,
       });
-      router.replace({ pathname: '/customer/finding', params: { id: req.id } });
+      if (intakeMode) {
+        draft.clear();
+        router.dismissTo('/customer/home');
+        router.push({ pathname: '/customer/finding', params: { id: req.id } });
+      } else {
+        router.replace({ pathname: '/customer/finding', params: { id: req.id } });
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : t('common.error'));
     }
@@ -215,9 +235,11 @@ export default function NewRequest() {
       <OfflineBanner />
       <Header
         title={
-          !aiMode && trade
-            ? t('newRequest.manualTitle', { trade: t(`trades.${trade}`) })
-            : t('newRequest.title')
+          intakeMode
+            ? t('ai.whereWhen')
+            : !aiMode && trade
+              ? t('newRequest.manualTitle', { trade: t(`trades.${trade}`) })
+              : t('newRequest.title')
         }
         onBack={() => router.back()}
       />
@@ -226,12 +248,15 @@ export default function NewRequest() {
         className="flex-1"
       >
         <ScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
-          {!aiMode && trade ? (
+          {intakeMode && draft.intake ? (
+            <IntakeSummary intake={draft.intake} audience="customer" />
+          ) : null}
+          {!aiMode && !intakeMode && trade ? (
             <TradeCard trade={trade} onChange={() => setPickingTrade((p) => !p)} />
           ) : null}
           {!aiMode && pickingTrade ? tradePicker : null}
 
-          <View className="gap-3">
+          <View className={intakeMode ? 'hidden' : 'gap-3'}>
             {!aiMode ? <T muted>{t('newRequest.manualHint')}</T> : null}
             <VoiceRecorder
               value={voiceUri}

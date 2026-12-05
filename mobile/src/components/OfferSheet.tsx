@@ -7,6 +7,7 @@ import { useSendOffer, useWithdrawOffer } from '@/api/hooks';
 import type { FeedItem } from '@/api/types';
 import { guessContentType, uploadFile } from '@/api/upload';
 import { rs } from '@/lib/format';
+import { tierMidpoint, tierText } from './IntakeSummary';
 import { Button, Chip, Field, T } from './ui';
 import { VoiceRecorder } from './voice';
 
@@ -28,6 +29,7 @@ export function OfferSheet({ item, onClose }: { item: FeedItem | null; onClose: 
 
 function initialPrice(item: FeedItem): string {
   if (item.my_offer?.status === 'active') return String(item.my_offer.price_pkr);
+  if (item.ai_intake) return String(tierMidpoint(item.ai_intake.price_tier) ?? '');
   const est = item.ai_estimate;
   // Middle of the AI range, rounded to Rs 50.
   const mid = est ? Math.round((est.price_min_pkr + est.price_max_pkr) / 2 / 50) * 50 : 0;
@@ -103,12 +105,17 @@ function OfferForm({ item, onClose }: { item: FeedItem; onClose: () => void }) {
               onChangeText={(v) => setPrice(v.replace(/\D/g, ''))}
               maxLength={6}
               hint={
-                est
-                  ? t('worker.priceHint', {
-                      min: rs(est.price_min_pkr),
-                      max: rs(est.price_max_pkr),
+                item.ai_intake
+                  ? t('worker.priceHintTier', {
+                      level: item.ai_intake.price_tier.level,
+                      price: tierText(t, item.ai_intake.price_tier),
                     })
-                  : undefined
+                  : est
+                    ? t('worker.priceHint', {
+                        min: rs(est.price_min_pkr),
+                        max: rs(est.price_max_pkr),
+                      })
+                    : undefined
               }
               error={error ?? undefined}
             />

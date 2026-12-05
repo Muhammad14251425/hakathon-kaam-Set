@@ -95,6 +95,7 @@ export type JobRequest = {
   search_radius_km: RadiusKm;
   when_slot: WhenSlot;
   ai_estimate: Estimate | null;
+  ai_intake: AiIntake | null;
   offers: Offer[];
   accepted_offer: Offer | null;
   accepted_worker_phone: string | null;
@@ -142,6 +143,7 @@ export type FeedItem = {
   distance_km: number;
   when_slot: WhenSlot;
   ai_estimate: Estimate | null;
+  ai_intake: AiIntake | null;
   created_at: string;
   my_offer: MyOffer | null;
 };
@@ -222,6 +224,7 @@ export type CreateRequestInput = {
   search_radius_km: RadiusKm;
   when_slot: WhenSlot;
   ai_estimate?: Estimate;
+  ai_intake?: AiIntake;
 };
 
 export type OfferInput = {
@@ -268,3 +271,77 @@ export const TRADE_SLUGS: TradeSlug[] = [
   'carpenter',
   'painter',
 ];
+
+// ---- AI problem intake (docs/AI_INTAKE.md) ----
+
+export type AiCategory = TradeSlug | 'unsupported';
+export type MediaRef = { type: 'image' | 'audio'; key: string };
+export type IntakeTurn = { role: 'customer' | 'assistant'; text: string | null; media: MediaRef[] };
+
+export type Problem = {
+  title: string;
+  problem_statement: string;
+  customer_facing_summary: string;
+  category: AiCategory;
+  issue_type: string;
+  observations: string[];
+  possible_causes: { cause: string; likelihood: 'more_likely' | 'possible' | 'less_likely' }[];
+  complexity_level: 1 | 2 | 3 | 4;
+  complexity_reason: string;
+  confidence: 'low' | 'medium' | 'high';
+  safety_flag: 'none' | 'warning';
+  safety_note: string | null;
+  open_questions: string[];
+  media_notes: string | null;
+};
+
+export type PriceTier = {
+  level: 1 | 2 | 3 | 4;
+  label: string;
+  price_min: number | null;
+  price_max: number | null;
+  currency: 'PKR';
+  mode: 'fixed_range' | 'request_quote';
+  disclaimer: string;
+};
+
+export type AiIntake = { problem: Problem; price_tier: PriceTier };
+
+export type IntakeInput = {
+  category_hint: TradeSlug | null;
+  history: IntakeTurn[];
+  new_turn: { text: string | null; image_keys: string[]; voice_key: string | null };
+  clarification_rounds_used: number;
+};
+
+export type IntakeResponse =
+  | {
+      status: 'needs_clarification';
+      transcript: string | null;
+      question: string;
+      quick_replies: string[];
+      accepts: ('text' | 'voice' | 'image')[];
+      suggest_image: boolean;
+    }
+  | {
+      status: 'ready_for_confirmation';
+      transcript: string | null;
+      problem: Problem;
+      price_tier: PriceTier;
+    };
+
+export type ConfirmInput = {
+  problem: Problem;
+  customer_action: 'agree' | 'edit' | 'disagree_level';
+  edited_text: string | null;
+  customer_note: string | null;
+};
+
+export type ConfirmResponse =
+  | { status: 'confirmed'; final_problem: Problem; price_tier: PriceTier }
+  | {
+      status: 'ready_for_confirmation';
+      problem: Problem;
+      price_tier: PriceTier;
+      explanation: string | null;
+    };

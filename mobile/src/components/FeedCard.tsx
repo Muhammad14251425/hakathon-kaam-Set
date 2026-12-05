@@ -8,6 +8,7 @@ import { TradeBadge } from './trade';
 import { Button, Card, Icon, T } from './ui';
 import { VoicePlayer } from './voice';
 import { MediaStrip } from './MediaStrip';
+import { IntakeSummary } from './IntakeSummary';
 
 export function FeedCard({
   item,
@@ -55,7 +56,9 @@ export function FeedCard({
         {item.voice_url ? <VoicePlayer uri={item.voice_url} /> : null}
         <MediaStrip urls={item.media_urls} />
 
-        {est ? (
+        {item.ai_intake ? <IntakeSummary intake={item.ai_intake} audience="worker" /> : null}
+
+        {est && !item.ai_intake ? (
           <View className="flex-row items-center gap-2 rounded-btn bg-teal/10 px-3 py-2">
             <Icon name="creation" size={16} color={c.teal} />
             <T size="sm" weight="semibold" className="flex-1 text-teal" numberOfLines={2}>

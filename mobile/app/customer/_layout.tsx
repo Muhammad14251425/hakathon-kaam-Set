@@ -13,6 +13,7 @@ export default function CustomerLayout() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="new-request" options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="ai-intake" options={{ animation: 'slide_from_bottom' }} />
       <Stack.Screen name="finding" />
       <Stack.Screen name="job/[id]" />
       <Stack.Screen name="rate/[id]" options={{ animation: 'slide_from_bottom' }} />

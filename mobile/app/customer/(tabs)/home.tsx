@@ -65,7 +65,7 @@ export default function CustomerHome() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('customer.tapAndSay')}
-          onPress={() => newRequest({ mode: 'ai', record: '1' })}
+          onPress={() => router.push('/customer/ai-intake')}
           className="items-center gap-4 rounded-card bg-brand px-6 py-8 active:bg-brand-dark"
         >
           <View className="h-24 w-24 items-center justify-center rounded-full bg-white/20">

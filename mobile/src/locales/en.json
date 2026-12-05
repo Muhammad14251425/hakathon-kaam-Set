@@ -61,7 +61,7 @@
     "tomorrow": "Tomorrow"
   },
   "auth": {
-    "welcome": "Kaarigar",
+    "welcome": "KAAMSET",
     "tagline": "Fix anything at home or on your car. Trusted workers near you.",
     "phoneLabel": "Your mobile number",
     "phonePlaceholder": "0300 1234567",
@@ -241,7 +241,8 @@
     "switchToCustomer": "Switch to customer app",
     "editProfile": "Edit profile",
     "experienceYears_one": "{{count}} year",
-    "experienceYears_other": "{{count}} years"
+    "experienceYears_other": "{{count}} years",
+    "priceHintTier": "AI level {{level}}: {{price}}"
   },
   "onboarding": {
     "title": "Set up your worker profile",
@@ -264,5 +265,38 @@
     "name": "Name",
     "language": "Language",
     "english": "English"
+  },
+  "ai": {
+    "title": "Tell us the problem",
+    "assistant": "KAAMSET AI",
+    "welcome": "Salaam! Tell me what's wrong by voice. You can also add a photo or type. Urdu, Roman Urdu or English is fine.",
+    "thinking": "Understanding your problem…",
+    "understood": "Got it. Here's what I understood. Please check it:",
+    "failed": "Sorry, something went wrong. Please try again.",
+    "voiceNote": "Voice note",
+    "heard": "I heard:",
+    "addPhoto": "Add a photo",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a photo",
+    "typePlaceholder": "Or type here…",
+    "send": "Send",
+    "agree": "Yes, that's right",
+    "edit": "Edit",
+    "disagree": "Price level wrong?",
+    "editLabel": "What should be changed?",
+    "disagreeLabel": "Why do you think the level is wrong?",
+    "update": "Update",
+    "pickTradeInstead": "Pick a worker type instead",
+    "whereWhen": "Where and when?",
+    "requestQuote": "Request a quote",
+    "around": "Around Rs {{amount}}",
+    "level": "Level {{level}}",
+    "possibleCauses": "Possible causes",
+    "likelihood": {
+      "more_likely": "more likely",
+      "possible": "possible",
+      "less_likely": "less likely"
+    },
+    "safetyDefault": "Switch off the power at the main switch and don't touch the unit."
   }
 }
