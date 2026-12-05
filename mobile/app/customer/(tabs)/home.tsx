@@ -49,7 +49,7 @@ export default function CustomerHome() {
           </T>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={loc.area ?? t('customer.locating')}
+            accessibilityLabel={loc.area ?? t('customer.locationRetry')}
             onPress={() => void loc.locate()}
             className="min-h-[44px] flex-row items-center gap-2 self-start rounded-full bg-soft px-4"
           >
@@ -57,7 +57,8 @@ export default function CustomerHome() {
             <T weight="semibold" size="sm" numberOfLines={1} className="max-w-[260px]">
               {loc.perm === 'denied'
                 ? t('permission.location')
-                : (loc.area ?? t('customer.locating'))}
+                : (loc.area ??
+                  (loc.loading ? t('customer.locating') : t('customer.locationRetry')))}
             </T>
           </Pressable>
         </View>

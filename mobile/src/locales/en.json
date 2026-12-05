@@ -99,7 +99,8 @@
     "noJobsSub": "Your requests will show here.",
     "openWorkerApp": "Open worker app",
     "becomeWorker": "Become a worker",
-    "becomeWorkerSub": "Earn by doing jobs near you"
+    "becomeWorkerSub": "Earn by doing jobs near you",
+    "locationRetry": "Tap to find your location"
   },
   "newRequest": {
     "title": "New request",
