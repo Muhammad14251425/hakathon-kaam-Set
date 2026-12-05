@@ -370,6 +370,48 @@ pub async fn dispatch(tx: &mut sqlx::PgConnection, request_id: Uuid) -> sqlx::Re
     .await
 }
 
+/// The reverse of [`dispatch`]: match ONE worker against every open request.
+///
+/// `dispatch` only runs when a request is created (and when its radius widens), so a worker who
+/// comes online, finishes or loses a job, moves, or widens their radius afterwards would never see
+/// requests that are already open. Same matching rules as `dispatch`; skipped requests stay skipped
+/// (the dispatch row already exists). Returns the newly dispatched request ids.
+pub async fn dispatch_to_worker(db: &sqlx::PgPool, worker_id: Uuid) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!(
+        r#"insert into request_dispatches (request_id, worker_id)
+           select r.id, wp.user_id
+           from worker_profiles wp
+           join job_requests r on r.trade_id = wp.trade_id
+           where wp.user_id = $1
+             and r.status in ('open', 'receiving_offers')
+             and wp.is_online
+             and wp.last_seen_at > now() - interval '10 minutes'
+             and ST_DWithin(wp.base_location, r.location, least(r.search_radius_km, wp.work_radius_km) * 1000)
+             and r.customer_id <> wp.user_id
+             and not exists (
+               select 1 from job_requests busy join offers bo on bo.id = busy.accepted_offer_id
+               where bo.worker_id = wp.user_id and busy.status in ('accepted', 'in_progress'))
+           on conflict do nothing
+           returning request_id as "request_id!""#,
+        worker_id
+    )
+    .fetch_all(db)
+    .await
+}
+
+/// Catch a worker up on open requests they now qualify for, and notify them (event + push).
+/// Best effort: errors are logged, never returned to the caller.
+pub async fn catch_up_worker(st: &AppState, worker_id: Uuid) {
+    match dispatch_to_worker(&st.db, worker_id).await {
+        Ok(ids) => {
+            for id in ids {
+                notify_dispatched(st, id, &[worker_id]).await;
+            }
+        }
+        Err(e) => tracing::warn!(error = %e, %worker_id, "catch-up dispatch failed"),
+    }
+}
+
 /// After a dispatch has been committed: send `request.new` + push to each new worker.
 pub async fn notify_dispatched(st: &AppState, request_id: Uuid, workers: &[Uuid]) {
     for &w in workers {

@@ -287,6 +287,10 @@ pub async fn cancel(
     tx.commit().await?;
 
     events::request_ended(&st, id, user.id, accepted_worker, to).await;
+    if let Some(worker) = accepted_worker {
+        // The customer cancelled an accepted job: that worker is free again.
+        db::requests::catch_up_worker(&st, worker).await;
+    }
     Ok(axum::Json(
         db::requests::customer_view(&st, id, user.id).await?,
     ))

@@ -63,6 +63,10 @@ pub async fn feed(
     Query(q): Query<PageQuery>,
 ) -> AppResult<axum::Json<Page<FeedItem>>> {
     let limit = q.limit();
+    if q.bounds()?.0.is_none() {
+        // First page: pick up requests posted while this worker was offline or busy.
+        db::requests::catch_up_worker(&st, w.id).await;
+    }
     let rows = db::requests::feed_items(&st, w.id, None, q.bounds()?, limit + 1).await?;
     let (items, next_cursor) = db::cursor::paginate(rows, limit, |r| (r.created_at, r.id));
     Ok(axum::Json(Page { items, next_cursor }))
@@ -585,6 +589,8 @@ pub async fn complete(
     .await?;
     tx.commit().await?;
     events::job_status(&st, id, job.customer_id, w.id, to).await;
+    // Free again: show requests that were posted while this job was running.
+    db::requests::catch_up_worker(&st, w.id).await;
     Ok(axum::Json(db::requests::worker_job(&st, id, w.id).await?))
 }
 
@@ -618,5 +624,6 @@ pub async fn cancel(
             json!({"type": "request.status", "request_id": id, "status": to}),
         )
         .await;
+    db::requests::catch_up_worker(&st, w.id).await;
     Ok(axum::Json(db::requests::worker_job(&st, id, w.id).await?))
 }

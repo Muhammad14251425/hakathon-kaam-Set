@@ -108,6 +108,7 @@ pub async fn upsert_profile(
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
+    db::requests::catch_up_worker(&st, user.id).await;
     let profile = db::users::worker_profile(&st.db, user.id)
         .await?
         .ok_or_else(|| AppError::not_found("worker profile"))?;
@@ -144,6 +145,10 @@ pub async fn set_status(
     )
     .execute(&st.db)
     .await?;
+    if b.is_online {
+        // Just came online: show requests posted while offline.
+        db::requests::catch_up_worker(&st, worker.id).await;
+    }
     let profile = db::users::worker_profile(&st.db, worker.id)
         .await?
         .ok_or_else(|| AppError::not_found("worker profile"))?;
@@ -193,5 +198,6 @@ pub async fn heartbeat(
             )
             .await;
     }
+    db::requests::catch_up_worker(&st, worker.id).await;
     Ok(StatusCode::NO_CONTENT)
 }
